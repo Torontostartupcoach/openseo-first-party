@@ -6,12 +6,12 @@
 
 ## Alpha implementation status (27 December 2026)
 
-- M0: isolated Docker baseline and local database migrations verified; current fork package builds successfully.
+- M0: isolated Docker baseline, local database migrations, fork-built Docker startup and healthy runtime verified.
 - M1: global DataForSEO setup prompt removed; paid keyword enrichment is explicit and no-provider keyword research and tracking routes provide first-party workflows.
-- M2: native Keyword Planner CSV/TSV import, exact/ranged demand, metadata, monthly history, and dual-dialect migration implemented and covered by tests.
+- M2: native Keyword Planner CSV/TSV import, exact/ranged demand, metadata, monthly history, and dual-dialect migration implemented and covered by tests. Browser upload of the synthetic UTF-16 fixture confirmed three correctly saved keyword rows.
 - M3: on-demand finalized Search Console period comparisons implemented for saved terms. GSC history remains the source of truth and query-level reports provide historical charts. Background scheduled local observation storage remains follow-up work; Google OAuth is needed to verify real property data.
 - M4: imported keyword demand and observed GSC performance combined with date, device, country, term and position filters.
-- M5: free PageSpeed Insights adapter, source-build and fast prebuilt-runtime Docker packaging implemented. Basic crawl and PageSpeed tests need live end-to-end acceptance with a chosen website/key.
+- M5: free PageSpeed Insights adapter, source-build and fast prebuilt-runtime Docker packaging implemented. Basic site audit completed against example.com without paid provider credentials. Live PageSpeed checks need a configured Google API key.
 
 ## First release and acceptance
 
