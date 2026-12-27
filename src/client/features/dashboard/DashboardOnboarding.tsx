@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "@tanstack/react-router";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Accordion } from "@base-ui/react/accordion";
 import { Collapsible } from "@base-ui/react/collapsible";
@@ -24,12 +25,18 @@ import { DashboardSetupAction } from "./DashboardSetupAction";
 export function DashboardOnboarding({
   projectId,
   activation,
+  includeResearch = true,
 }: {
   projectId: string;
   activation: DashboardActivation;
+  includeResearch?: boolean;
 }) {
   const queryClient = useQueryClient();
-  const steps = getVisibleSteps(activation, usesBetterAuthClient());
+  const steps = getVisibleSteps(
+    activation,
+    usesBetterAuthClient(),
+    includeResearch,
+  );
   const status = (id: DashboardSetupStep) => getStepStatus(activation, id);
   // The next step starts open, so its primary action is the dashboard's one
   // visible next step rather than hidden behind a collapsed row.
@@ -67,8 +74,9 @@ export function DashboardOnboarding({
         <div>
           <h2 className="o-panel-title">Get started</h2>
           <p>
-            Research competitors and keywords, audit your site, and connect your
-            tools.
+            {includeResearch
+              ? "Research competitors and keywords, audit your site, and connect your tools."
+              : "Audit your site and connect your tools. Import your own keyword research to begin tracking."}
           </p>
         </div>
         <div className="o-dash-progress-sum">
@@ -85,6 +93,26 @@ export function DashboardOnboarding({
           </span>
         </div>
       </header>
+      {!includeResearch && (
+        <div className="o-dash-action">
+          <div className="o-dash-action-row">
+            <Link
+              className="o-btn o-btn-primary o-sm"
+              to="/p/$projectId/keywords"
+              params={{ projectId }}
+            >
+              Import Keyword Planner data
+            </Link>
+            <Link
+              className="o-btn o-btn-secondary o-sm"
+              to="/p/$projectId/settings/integrations"
+              params={{ projectId }}
+            >
+              Connect Google data
+            </Link>
+          </div>
+        </div>
+      )}
       <Accordion.Root
         className="o-dash-step-list"
         value={selected ? [selected] : []}

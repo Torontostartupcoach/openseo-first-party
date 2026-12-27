@@ -79,8 +79,14 @@ export function isAgentConnected(activation: DashboardActivation) {
 export function getVisibleSteps(
   activation: DashboardActivation,
   includeTeam: boolean,
+  includeResearch = true,
 ) {
   return setupSteps.filter((step) => {
+    if (
+      !includeResearch &&
+      (step.id === "competitor" || step.id === "keywords")
+    )
+      return false;
     if (step.id === "team") return includeTeam;
     if (step.id === "skills") return isAgentConnected(activation);
     return true;

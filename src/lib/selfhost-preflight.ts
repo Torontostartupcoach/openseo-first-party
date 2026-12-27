@@ -193,9 +193,9 @@ function checkDataForSeo(env: EnvRecord, items: PreflightItem[]): void {
     items.push({
       key: "dataforseo",
       name: "DATAFORSEO_API_KEY",
-      level: "warn",
+      level: "ok",
       message:
-        "Not set — all SEO data features will be unavailable until it is (or until TREG_API_TOKEN is). It is the base64 of your DataForSEO login:password (NOT the dashboard API key). See docs/DATAFORSEO_API_KEY.md.",
+        "Not set (optional) — imported keywords, Search Console, Analytics and basic audits are available. Live research and other provider-dependent features require optional credentials. See docs/FIRST_PARTY_SEO.md.",
     });
     return;
   }

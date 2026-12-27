@@ -30,6 +30,13 @@ describe("dashboard checklist", () => {
     expect(getStepStatus(skipped, "project")).toBe("done");
   });
 
+  it("omits paid research steps when the provider is unavailable", () => {
+    const steps = getVisibleSteps(fresh, true, false).map((step) => step.id);
+    expect(steps).not.toContain("competitor");
+    expect(steps).not.toContain("keywords");
+    expect(steps).toContain("audit");
+  });
+
   it("only includes the skills step after an agent is connected", () => {
     expect(getVisibleSteps(fresh, true).map((step) => step.id)).not.toContain(
       "skills",

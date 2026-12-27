@@ -7,6 +7,7 @@ import { WarningIcon, LinkIcon, GearSixIcon } from "@phosphor-icons/react";
 import type { z } from "zod";
 import { AuditStatus } from "@/shared/audit-status";
 import { usesBetterAuthClient } from "@/lib/auth-mode";
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { getStandardErrorMessage } from "@/client/lib/error-messages";
 import {
   PageFrame,
@@ -82,6 +83,10 @@ export function DashboardPage({
     enabled: tab === "overview",
   });
 
+  const provider = useQuery({
+    queryKey: ["seoApiKeyStatus"],
+    queryFn: () => getSeoApiKeyStatus(),
+  });
   const activation = activationQuery.data;
   const overview = overviewQuery.data;
 
@@ -178,6 +183,7 @@ export function DashboardPage({
               key={projectId}
               projectId={projectId}
               activation={activation}
+              includeResearch={provider.data?.configured === true}
             />
           )}
           {/* One fixed order for every project, so connecting or scanning
