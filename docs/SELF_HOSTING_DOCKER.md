@@ -9,21 +9,21 @@ Install Docker Engine or Docker Desktop with Compose, Git and OpenSSL. Allocate 
 ```sh
 git clone https://github.com/Torontostartupcoach/openseo-first-party.git
 cd openseo-first-party
-./deploy/standalone/install.sh
+./deploy/standalone/install.sh --image
 ```
 
-The script creates private storage credentials and builds from source. For an available published image, use `./deploy/standalone/install.sh --image`. The first visitor at <http://localhost:3001> creates the administrator account; do this before exposing the installation.
+The script creates private storage credentials and pulls the [public image](https://github.com/Torontostartupcoach/openseo-first-party/pkgs/container/openseo-first-party) for Linux AMD64 or ARM64 without registry sign-in. Use `./deploy/standalone/install.sh --source` to build from your checkout. The first visitor at <http://localhost:3001> creates the administrator account; do this before exposing the installation.
 
 ### Manual installation (including Windows)
 
 Copy `deploy/standalone/.env.example` to `deploy/standalone/.env` and replace both storage credentials with unique random values. Keep `AUTH_MODE=password` and the default URL for a local installation. Run these commands from the repository root:
 
 ```sh
-docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml -f deploy/standalone/compose.build.yaml up -d --build
+docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d --pull always
 docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml logs init
 ```
 
-Once a release image is available, omit the build overlay and use `up -d --pull always`. For a different local port, edit both `PORT` and `BETTER_AUTH_URL` before starting.
+To pin a specific version, set `OPENSEO_IMAGE=ghcr.io/torontostartupcoach/openseo-first-party:0.1.39` in your `.env` before starting. To build from source, add the build overlay and use `up -d --build`. For a different local port, edit both `PORT` and `BETTER_AUTH_URL` before starting.
 
 For the remaining commands in this guide, use the following shell configuration (PowerShell users can set the same variables with `$env:COMPOSE_FILE` and `$env:COMPOSE_ENV_FILES`):
 

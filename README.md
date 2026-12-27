@@ -23,12 +23,12 @@ Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Doc
 ```sh
 git clone https://github.com/Torontostartupcoach/openseo-first-party.git
 cd openseo-first-party
-./deploy/standalone/install.sh
+./deploy/standalone/install.sh --image
 ```
 
-The installer generates local storage credentials and builds the app from source. The first build may take several minutes. Open [http://localhost:3001](http://localhost:3001) and create your administrator account.
+The installer generates private local storage credentials, pulls the published image and starts the services. Open [http://localhost:3001](http://localhost:3001) and create your administrator account.
 
-For published container images, install with `./deploy/standalone/install.sh --image` once the release image is available. The image is `ghcr.io/torontostartupcoach/openseo-first-party`. See the [Docker guide](docs/SELF_HOSTING_DOCKER.md) for manual installation, Windows, upgrades, backup and restore, and HTTPS.
+The [public Docker image](https://github.com/Torontostartupcoach/openseo-first-party/pkgs/container/openseo-first-party) supports Linux AMD64 and ARM64. No registry sign-in is needed. Use `./deploy/standalone/install.sh --source` to build from your checkout instead. See the [Docker guide](docs/SELF_HOSTING_DOCKER.md) for manual installation, Windows, upgrades, backup and restore, and HTTPS.
 
 ## Set up your first project
 

@@ -1,5 +1,5 @@
 #!/bin/sh
-# First-run Docker setup. Uses local source by default until a release image is available.
+# First-run Docker setup. Choose --image for the public release or --source to build this checkout.
 set -eu
 root=$(CDPATH= cd -- "$(dirname -- "$0")/../.." && pwd)
 cd "$root"
