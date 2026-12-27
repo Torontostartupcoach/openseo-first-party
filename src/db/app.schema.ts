@@ -336,6 +336,7 @@ export const keywordMetrics = sqliteTable(
     keywordDifficulty: integer("keyword_difficulty"),
     intent: text("intent"),
     monthlySearches: text("monthly_searches"),
+    plannerMetadata: text("planner_metadata"),
     fetchedAt: text("fetched_at")
       .notNull()
       .default(sql`(current_timestamp)`),

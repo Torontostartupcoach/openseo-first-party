@@ -1,0 +1,49 @@
+# First-party SEO setup
+
+OpenSEO First Party supports a self-hosted workflow using your own Search Console and Google Analytics data, imported keyword research, and basic site audits. DataForSEO is optional for additional live SERP, backlink and market intelligence features.
+
+## Run locally
+
+Follow [standalone Docker installation](SELF_HOSTING_DOCKER.md) and build the image from this fork. From the repository root:
+
+```sh
+cp deploy/standalone/.env.example deploy/standalone/.env
+# Edit that file and set unique storage credentials and the intended URL.
+export COMPOSE_FILE=deploy/standalone/compose.yaml:deploy/standalone/compose.build.yaml
+docker compose --env-file deploy/standalone/.env -p openseo-first-party up -d --build
+```
+
+For a faster local rebuild when the upstream runtime image is already cached, use the pinned prebuilt-runtime Dockerfile after compiling this checkout:
+
+```sh
+pnpm build:standalone
+docker build -f deploy/standalone/Dockerfile.prebuilt -t openseo-first-party:local-alpha .
+```
+
+Set `OPENSEO_IMAGE=openseo-first-party:local-alpha` in the standalone `.env` and use the base Compose file to recreate the services. This packages the fork's complete compiled app, including its database migrations, on the pinned upstream runtime.
+
+Use a separate `PORT`, matching `BETTER_AUTH_URL`, and Compose project name if another installation is running. Blank DataForSEO and treg credentials allow the first-party workflow. Keep the default password authentication for installations accessible to others. Use the existing [backup instructions](SELF_HOSTING_DOCKER.md#backup-and-restore) before upgrading.
+
+## Import research
+
+1. Export keyword ideas or historical metrics from Google Keyword Planner using the location, language and search network you intend to research.
+2. Create an OpenSEO project with the corresponding country and language.
+3. Open **Saved Keywords → Import**, upload the UTF-8 CSV or UTF-16 TSV, or paste its contents. Review the detected keyword count and optional tag, then import. Plain keyword-only lists are still accepted.
+4. The saved list shows imported search volume, advertising competition and source. Search-volume ranges remain ranges. Historical monthly values, quote currency and bid ranges are retained in exports. Organic difficulty and intent stay unknown when the export does not include them. CPC is displayed in the app's standard currency only when an explicit USD CPC value was imported.
+
+Keyword Planner metrics describe approximate demand for the targeted market and often include close variants. Advertising competition is not organic ranking difficulty. The file's original preamble and import timestamp identify the metric source and period. Re-importing replaces the existing metric record for the same project, keyword and market; it does not create duplicate saved keywords. Keep original exports if you need to retain each source file.
+
+## Track observed rankings
+
+Configure your Google OAuth client and connect your own verified property using [the existing Search Console setup guide](SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md). Open **Rank Tracking** or use **Track rankings** from **Saved Keywords**.
+
+- Select 7 days, 28 days or 3 months, with optional country and device filters.
+- The view requests finalized Google Web Search data and compares the period with the preceding equally long period. Refresh it when you want updated results.
+- Compare actual observed average position, period change, clicks, impressions and CTR with saved search demand. Filter to positions 4–20 to find possible improvements.
+- Click a keyword to open its Search Console report with history and ranking pages. Connect Analytics separately to see traffic and conversions.
+
+A missing position is an unobserved value. Search Console may omit queries, and the view reads the top 25,000 query rows per period. It cannot measure live position at an arbitrary city or another domain's unverified property. Optional live SERP trackers remain available for installations with a supported provider.
+
+## Audit pages
+
+Basic HTML audits work without paid service credentials. To enable PageSpeed Insights Lighthouse checks, create a Google Cloud API key for PageSpeed Insights and set `PAGESPEED_INSIGHTS_API_KEY` in your standalone `.env`. Recreate the initialization service using the existing Docker guide. The fork uses the Google API when this key is configured and keeps its results under their own source name. Google API usage is quota-limited; the application never falls back to DataForSEO if PageSpeed returns an error.

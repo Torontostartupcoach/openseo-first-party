@@ -20,6 +20,7 @@ import type {
 } from "@/types/keywords";
 import { normalizeKeyword } from "@/shared/keyword-text";
 import { z } from "zod";
+import { plannerImportMetadataSchema } from "@/types/schemas/keywords";
 
 const monthlySearchSchema = z.object({
   year: z.number().int().positive(),
@@ -128,6 +129,7 @@ export async function saveKeywords(
         keywordDifficulty: metric.keywordDifficulty ?? null,
         intent: metric.intent ?? null,
         monthlySearches: JSON.stringify(metric.monthlySearches ?? []),
+        plannerMetadata: metric.planner ? JSON.stringify(metric.planner) : null,
       })),
     );
 
@@ -277,6 +279,11 @@ function mapSavedKeywordRows(
     intent: metric?.intent ?? null,
     monthlySearches: parseMonthlySearches(metric?.monthlySearches ?? null),
     fetchedAt: metric?.fetchedAt ?? null,
+    planner: metric?.plannerMetadata
+      ? (jsonCodec(plannerImportMetadataSchema).safeParse(
+          metric.plannerMetadata,
+        ).data ?? null)
+      : null,
     tags: tags.map((tag) => ({
       id: tag.id,
       name: tag.name,

@@ -16,6 +16,17 @@ const SAVED_KEYWORD_EXPORT_HEADERS = [
   ...KEYWORD_RESEARCH_HEADERS,
   "Tags",
   "Fetched At",
+  "Country code",
+  "Language code",
+  "Metric source",
+  "Imported volume minimum",
+  "Imported volume maximum",
+  "Import period",
+  "Original currency",
+  "Original CPC",
+  "Low bid",
+  "High bid",
+  "Monthly searches",
 ];
 
 function savedKeywordExportRow(row: SavedKeywordRow, money: Money): CsvValue[] {
@@ -28,6 +39,17 @@ function savedKeywordExportRow(row: SavedKeywordRow, money: Money): CsvValue[] {
     row.intent ?? "",
     row.tags.map((tag) => tag.name).join(", "),
     row.fetchedAt ?? "",
+    row.locationCode,
+    row.languageCode,
+    row.planner ? "Google Keyword Planner" : "",
+    row.planner?.volumeRange?.min ?? "",
+    row.planner?.volumeRange?.max ?? "",
+    row.planner?.dateRange ?? "",
+    row.planner?.currency ?? "",
+    row.planner?.averageCpc ?? "",
+    row.planner?.lowBid ?? "",
+    row.planner?.highBid ?? "",
+    JSON.stringify(row.monthlySearches),
   ];
 }
 

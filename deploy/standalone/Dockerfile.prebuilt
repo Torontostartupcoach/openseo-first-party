@@ -1,0 +1,10 @@
+# Fast local packaging after pnpm build:standalone. The pinned upstream image
+# supplies the standalone runtime; the entire app is replaced by this build.
+FROM ghcr.io/every-app/open-seo-standalone@sha256:cb6bc7ea918b4bce1a1c79a5fd1aa904249dc93baad97c9c47de64c52b63972a
+LABEL org.opencontainers.image.source="https://github.com/Torontostartupcoach/openseo-first-party"
+LABEL org.opencontainers.image.title="OpenSEO First Party"
+USER root
+RUN rm -rf /opt/openseo
+COPY dist/celld /opt/openseo
+COPY scripts/celld/runtime/configure.mjs /opt/standalone/configure.mjs
+USER node

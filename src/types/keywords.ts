@@ -1,3 +1,5 @@
+import type { PlannerImportMetadata } from "@/types/schemas/keywords";
+
 export type KeywordIntent =
   | "informational"
   | "commercial"
@@ -35,6 +37,7 @@ export type SavedKeywordRow = {
   intent: string | null;
   monthlySearches: MonthlySearch[];
   fetchedAt: string | null;
+  planner?: PlannerImportMetadata | null;
   tags: SavedKeywordTag[];
 };
 

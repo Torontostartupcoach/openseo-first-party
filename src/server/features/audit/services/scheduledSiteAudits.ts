@@ -7,7 +7,7 @@ import {
 import { sendCreditsExhaustedEvent } from "@/server/email/onboarding-drip";
 import { AppError } from "@/server/lib/errors";
 import { FeatureFlag, isFeatureFlagOn } from "@/server/lib/featureFlags";
-import { hasDataforseoAccess } from "@/server/lib/provider-access";
+import { hasLighthouseAccess } from "@/server/lib/provider-access";
 import { isAuditRenderingAllowed } from "@/server/lib/audit/rendering-policy";
 import { isHostedServerAuthMode } from "@/server/lib/runtime-env";
 import {
@@ -98,7 +98,7 @@ async function preflight(
   }
   if (options.renderJavaScript && !(await isAuditRenderingAllowed()))
     return { reason: Skip.RendererUnavailable };
-  if (reservation.checks && !(await hasDataforseoAccess()))
+  if (reservation.checks && !(await hasLighthouseAccess()))
     return { reason: Skip.ProviderUnavailable };
   if (hosted && reservation.credits) {
     const denied = await checkCredits(customer, reservation);

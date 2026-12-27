@@ -50,7 +50,7 @@ vi.mock("@/server/lib/audit/rendering-billing", () => ({
   releaseRenderingLocks: vi.fn(),
 }));
 vi.mock("@/server/lib/provider-access", () => ({
-  hasDataforseoAccess: m.provider,
+  hasLighthouseAccess: m.provider,
 }));
 vi.mock("@/server/lib/audit/url-policy", () => ({
   normalizeAndValidateStartUrl: async (url: string) => url,

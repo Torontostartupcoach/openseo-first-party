@@ -90,6 +90,26 @@ export function parseDataforseoLighthousePayload(
     throw new Error("DataForSEO Lighthouse response missing result");
   }
 
+  return compactLighthouseReport(
+    result,
+    input,
+    "dataforseo-lighthouse",
+    task.id ?? null,
+    task.cost ?? null,
+  );
+}
+
+function compactLighthouseReport(
+  result: z.infer<typeof lighthouseResponseSchema>,
+  input: { url: string; strategy: LighthouseStrategy },
+  source: StoredLighthousePayload["source"],
+  taskId: string | null,
+  cost: number | null,
+): StoredLighthousePayload {
+  const providerName =
+    source === "dataforseo-lighthouse"
+      ? "DataForSEO Lighthouse"
+      : "PageSpeed Insights";
   const fetchedAt = new Date().toISOString();
   const categories = result.categories ?? {};
   const audits = result.audits ?? {};
@@ -97,7 +117,7 @@ export function parseDataforseoLighthousePayload(
   const metrics = buildStoredLighthouseMetrics({ audits });
   const storedPayload: StoredLighthousePayload = {
     version: 2,
-    source: "dataforseo-lighthouse",
+    source,
     hasIssueDetails: issueReport.hasIssueDetails,
     metadata: {
       requestedUrl: result.requestedUrl ?? input.url,
@@ -105,8 +125,8 @@ export function parseDataforseoLighthousePayload(
       strategy: input.strategy,
       fetchedAt,
       lighthouseVersion: result.lighthouseVersion ?? null,
-      taskId: task.id ?? null,
-      cost: task.cost ?? null,
+      taskId,
+      cost,
     },
     scores: {
       performance: scoreToPercent(categories.performance?.score),
@@ -123,7 +143,7 @@ export function parseDataforseoLighthousePayload(
   );
   if (allScoresMissing) {
     throw new Error(
-      `DataForSEO Lighthouse returned no category scores for ${storedPayload.metadata.finalUrl}`,
+      `${providerName} returned no category scores for ${storedPayload.metadata.finalUrl}`,
     );
   }
 
@@ -133,9 +153,28 @@ export function parseDataforseoLighthousePayload(
   const validated = storedLighthousePayloadSchema.safeParse(storedPayload);
   if (!validated.success) {
     throw new Error(
-      `DataForSEO Lighthouse returned an invalid report: ${summarizeZodIssues(validated.error)}`,
+      `${providerName} returned an invalid report: ${summarizeZodIssues(validated.error)}`,
     );
   }
 
   return storedPayload;
+}
+
+/** Google returns the underlying Lighthouse report without a metered task envelope. */
+export function parsePageSpeedLighthousePayload(
+  payload: unknown,
+  input: { url: string; strategy: LighthouseStrategy },
+): StoredLighthousePayload {
+  const parsed = z
+    .object({ lighthouseResult: lighthouseResponseSchema })
+    .safeParse(payload);
+  if (!parsed.success)
+    throw new Error("PageSpeed Insights returned an invalid Lighthouse report");
+  return compactLighthouseReport(
+    parsed.data.lighthouseResult,
+    input,
+    "pagespeed-insights",
+    null,
+    null,
+  );
 }

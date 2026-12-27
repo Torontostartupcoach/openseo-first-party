@@ -5,6 +5,7 @@ import { buildProjectMeta } from "@/server/mcp/context";
 import { optionalMetaOutputSchema } from "@/server/mcp/output-schemas";
 import { withMcpProjectAuth } from "@/server/mcp/project-auth";
 import { projectIdSchema } from "@/server/mcp/schemas";
+import { plannerImportMetadataSchema } from "@/types/schemas/keywords";
 import type { SavedKeywordRow, SavedKeywordTagSummary } from "@/types/keywords";
 
 // The app reads the full SavedKeywordRow through its own server functions. The
@@ -19,6 +20,16 @@ const savedKeywordOutputSchema = z.looseObject({
   competition: z.number().nullable(),
   intent: z.string().nullable(),
   tags: z.array(z.string()),
+  planner: plannerImportMetadataSchema
+    .extend({
+      volumeRange: z
+        .looseObject({ min: z.number(), max: z.number() })
+        .optional(),
+    })
+    .loose()
+    .optional(),
+  locationCode: z.number().optional(),
+  languageCode: z.string().optional(),
 });
 
 function toMcpRow(
@@ -33,6 +44,13 @@ function toMcpRow(
     competition: row.competition,
     intent: row.intent,
     tags: row.tags.map((tag) => tag.name),
+    ...(row.planner
+      ? {
+          planner: row.planner,
+          locationCode: row.locationCode,
+          languageCode: row.languageCode,
+        }
+      : {}),
   };
 }
 
@@ -104,7 +122,7 @@ export const listSavedKeywordsTool = {
                   row.tags.length > 0
                     ? `  tags:${row.tags.map((tag) => tag.name).join(",")}`
                     : "";
-                return `- ${row.keyword}  id:${row.id}  vol:${row.searchVolume ?? "?"}  kd:${row.keywordDifficulty ?? "?"}  cpc:${row.cpc != null ? `$${row.cpc.toFixed(2)}` : "?"}${tagText}`;
+                return `- ${row.keyword}  id:${row.id}  vol:${row.searchVolume ?? (row.planner?.volumeRange ? `${row.planner.volumeRange.min}–${row.planner.volumeRange.max}` : "?")}${row.planner ? " (Keyword Planner)" : ""}  kd:${row.keywordDifficulty ?? "?"}  cpc:${row.cpc != null ? `$${row.cpc.toFixed(2)}` : "?"}${tagText}`;
               })
               .join("\n");
       return mcpResponse({

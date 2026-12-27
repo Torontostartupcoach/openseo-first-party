@@ -16,7 +16,7 @@ const settingsFailures = {
   [Skip.RendererUnavailable]:
     "The last audit couldn't start because JavaScript rendering is unavailable.",
   [Skip.ProviderUnavailable]:
-    "The last audit couldn't start because Lighthouse needs a DataForSEO connection.",
+    "The last audit couldn't start because Lighthouse needs a PageSpeed Insights or DataForSEO connection.",
   [Skip.InvalidSettings]:
     "We skipped the last audit. Check the URL and crawl settings.",
   [Skip.StartFailed]:

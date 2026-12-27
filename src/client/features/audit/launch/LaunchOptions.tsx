@@ -246,7 +246,7 @@ export function LaunchOptions({ controller }: { controller: Controller }) {
 
 export function AuditOptionFields({
   controller,
-  canRunLighthouse = true,
+  canRunLighthouse = controller.canRunLighthouse === true,
 }: {
   controller: Controller;
   canRunLighthouse?: boolean;
@@ -264,7 +264,7 @@ export function AuditOptionFields({
             help={
               canRunLighthouse
                 ? "Speed, accessibility and SEO scores for up to 10 pages on mobile and desktop."
-                : "Connect DataForSEO to run Lighthouse checks."
+                : "Configure PageSpeed Insights or DataForSEO to run Lighthouse checks."
             }
             checked={field.state.value}
             onChange={field.handleChange}

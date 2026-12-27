@@ -26,7 +26,7 @@ const inputSchema = {
     .max(100)
     .optional()
     .describe(
-      "Optional metrics for the saved keywords. Copy keyword, searchVolume, keywordDifficulty, cpc, competition, and intent from research_keywords or get_keyword_metrics rows. monthlySearches is optional. Match each metric using its keyword field.",
+      "Optional metrics for the saved keywords. Copy keyword, searchVolume, keywordDifficulty, cpc, competition, and intent from research_keywords or get_keyword_metrics rows. For user-provided Keyword Planner metrics, pass planner provenance, monthlySearches and the original range where available. Match each metric using its keyword field.",
     ),
   tags: z
     .array(z.string().min(1).max(64))
@@ -52,7 +52,7 @@ export const saveKeywordsTool = {
   config: {
     title: "Save keywords",
     description:
-      "Save keywords to a project's saved-keywords list, optionally with metrics and tags. Re-saving an existing keyword is a no-op. Tags are appended by default; tagMode=replace removes the keywords' existing tags first, which is useful for regrouping keywords into page or topic clusters. Ask the user for confirmation before applying or replacing tags broadly. Uses no credits. To track rankings for keywords, use add_rank_tracking_keywords.",
+      "Save keywords to a project's saved-keywords list, optionally with metrics and tags. Re-saving an existing keyword preserves its saved row; supplied metrics update its metric snapshot. Tags are appended by default; tagMode=replace removes the keywords' existing tags first, which is useful for regrouping keywords into page or topic clusters. Ask the user for confirmation before applying or replacing tags broadly. Uses no credits. To track rankings for keywords, use add_rank_tracking_keywords.",
     inputSchema,
     outputSchema: z.looseObject({
       projectId: z.string(),

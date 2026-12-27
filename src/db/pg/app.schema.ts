@@ -342,6 +342,7 @@ export const keywordMetrics = pgTable(
     keywordDifficulty: integer("keyword_difficulty"),
     intent: text("intent"),
     monthlySearches: text("monthly_searches"),
+    plannerMetadata: text("planner_metadata"),
     fetchedAt: timestampColumn("fetched_at").notNull().default(isoNow),
   },
   (table) => [

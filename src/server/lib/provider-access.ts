@@ -164,3 +164,10 @@ export async function hasProviderAccess(
 export function hasDataforseoAccess(): Promise<boolean> {
   return hasProviderAccess("dataforseo");
 }
+
+export async function hasLighthouseAccess(): Promise<boolean> {
+  return (
+    Boolean(await getOptionalEnvValue("PAGESPEED_INSIGHTS_API_KEY")) ||
+    (await hasDataforseoAccess())
+  );
+}

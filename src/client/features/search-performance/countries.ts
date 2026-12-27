@@ -1,3 +1,5 @@
+import { sort } from "remeda";
+
 // Search Console names countries by ISO 3166-1 alpha-3 code ("usa"); the
 // browser names regions by alpha-2 ("US"). This maps one to the other.
 const ALPHA2 = new Map(
@@ -39,3 +41,8 @@ export function countryName(alpha3: string): string {
     return code.toUpperCase();
   }
 }
+
+export const searchConsoleCountryOptions = sort(
+  Array.from(ALPHA2.keys(), (code) => ({ code, name: countryName(code) })),
+  (a, b) => a.name.localeCompare(b.name),
+);

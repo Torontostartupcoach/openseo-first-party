@@ -1,0 +1,8 @@
+*
+!dist/
+!dist/celld/
+!dist/celld/**
+!scripts/
+!scripts/celld/
+!scripts/celld/runtime/
+!scripts/celld/runtime/configure.mjs

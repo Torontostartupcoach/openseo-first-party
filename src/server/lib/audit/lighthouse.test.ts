@@ -93,6 +93,46 @@ describe("fetchLighthouseResult", () => {
     organizationId: "org-1",
   };
 
+  it("uses PageSpeed for configured free quota and never constructs the paid client", async () => {
+    vi.stubEnv("PAGESPEED_INSIGHTS_API_KEY", "test-key");
+    createDataforseoClientMock.mockClear();
+    const fetchMock = vi.fn().mockResolvedValue(
+      new Response(
+        JSON.stringify({
+          lighthouseResult: {
+            categories: {
+              performance: { score: 0.9, auditRefs: [] },
+              seo: { score: 0.96, auditRefs: [] },
+            },
+            audits: { "largest-contentful-paint": { numericValue: 1234 } },
+          },
+        }),
+      ),
+    );
+    vi.stubGlobal("fetch", fetchMock);
+    try {
+      const fetched = await fetchLighthouseResult(
+        "https://example.com/",
+        "page-1",
+        "desktop",
+        billingCustomer,
+      );
+      expect(fetched.result).toMatchObject({
+        performanceScore: 90,
+        seoScore: 96,
+        lcpMs: 1234,
+      });
+      expect(JSON.parse(fetched.payloadJson ?? "{}")).toMatchObject({
+        source: "pagespeed-insights",
+      });
+      expect(createDataforseoClientMock).not.toHaveBeenCalled();
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.unstubAllEnvs();
+      vi.unstubAllGlobals();
+    }
+  });
+
   it("does not retry an ambiguous generic failure", async () => {
     const live = vi
       .fn()

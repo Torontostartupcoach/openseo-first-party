@@ -1,5 +1,7 @@
 import { detectUrlTemplate, canonicalUrlKey } from "./url-utils";
 import type { BillingCustomerContext } from "@/server/billing/subscription";
+import { getOptionalEnvValue } from "@/server/lib/runtime-env";
+import { parsePageSpeedLighthousePayload } from "@/server/lib/dataforseoLighthousePayload";
 import { createDataforseoClient } from "@/server/lib/dataforseo";
 import { describeError } from "@/server/lib/errors";
 import type { LighthouseResult, LighthouseStrategy } from "./types";
@@ -57,9 +59,14 @@ export async function fetchLighthouseResult(
   strategy: "mobile" | "desktop",
   billingCustomer: BillingCustomerContext,
 ): Promise<LighthouseFetchResult> {
-  const dataforseo = createDataforseoClient(billingCustomer);
   try {
-    const data = await dataforseo.lighthouse.live({ url, strategy });
+    const key = await getOptionalEnvValue("PAGESPEED_INSIGHTS_API_KEY");
+    const data = key
+      ? await fetchPageSpeedResult(url, strategy, key)
+      : await createDataforseoClient(billingCustomer).lighthouse.live({
+          url,
+          strategy,
+        });
 
     return {
       result: {
@@ -90,6 +97,35 @@ export async function fetchLighthouseResult(
     log(`Lighthouse failed for ${url} (${strategy}): ${failed.message}`);
     return failedLighthouseFetch(url, pageId, strategy, failed.message);
   }
+}
+
+async function fetchPageSpeedResult(
+  url: string,
+  strategy: "mobile" | "desktop",
+  key: string,
+) {
+  const endpoint = new URL(
+    "https://www.googleapis.com/pagespeedonline/v5/runPagespeed",
+  );
+  endpoint.searchParams.set("url", url);
+  endpoint.searchParams.set("strategy", strategy);
+  for (const category of [
+    "performance",
+    "accessibility",
+    "best-practices",
+    "seo",
+  ])
+    endpoint.searchParams.append("category", category);
+  const response = await fetch(endpoint, {
+    headers: { "X-Goog-Api-Key": key },
+    signal: AbortSignal.timeout(60_000),
+  });
+  if (!response.ok)
+    throw new Error(`PageSpeed Insights returned HTTP ${response.status}`);
+  return parsePageSpeedLighthousePayload(await response.json(), {
+    url,
+    strategy,
+  });
 }
 
 export async function storeLighthouseResult(input: {

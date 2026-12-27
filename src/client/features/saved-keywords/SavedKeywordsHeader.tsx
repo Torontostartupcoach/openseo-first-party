@@ -1,3 +1,6 @@
+import { useQuery } from "@tanstack/react-query";
+import { Link } from "@tanstack/react-router";
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { useState } from "react";
 import { ArrowClockwiseIcon, UploadSimpleIcon } from "@phosphor-icons/react";
 import {
@@ -15,18 +18,32 @@ import { fmtInt, Spinner } from "@/client/components/optic";
 export function SavedKeywordsHeadActions({
   total,
   refreshing,
+  projectId,
   onImport,
   onRefreshMetrics,
 }: {
   /** Every saved keyword in the project; null while it loads. */
   total: number | null;
   refreshing: boolean;
+  projectId: string;
   onImport: () => void;
   onRefreshMetrics: () => void;
 }) {
+  const provider = useQuery({
+    queryKey: ["seoApiKeyStatus"],
+    queryFn: () => getSeoApiKeyStatus(),
+  });
+  const canRefresh = provider.data?.configured === true;
   const [confirming, setConfirming] = useState(false);
   return (
     <>
+      <Link
+        to="/p/$projectId/rank-tracking"
+        params={{ projectId }}
+        className="o-btn o-btn-quiet o-sm"
+      >
+        Track rankings
+      </Link>
       <button
         type="button"
         className="o-btn o-btn-quiet o-sm"
@@ -35,28 +52,30 @@ export function SavedKeywordsHeadActions({
         <UploadSimpleIcon aria-hidden />
         Import
       </button>
-      <button
-        type="button"
-        className="o-btn o-btn-quiet o-sm"
-        title={
-          refreshing
-            ? "Updating stats…"
-            : "Fetch new volume, difficulty and CPC for every saved keyword"
-        }
-        // Busy, not disabled: the spinner stays at full strength.
-        aria-busy={refreshing}
-        disabled={total === null}
-        onClick={() => {
-          if (!refreshing) setConfirming(true);
-        }}
-      >
-        {refreshing ? (
-          <Spinner size="xs" />
-        ) : (
-          <ArrowClockwiseIcon aria-hidden />
-        )}
-        Update stats
-      </button>
+      {canRefresh ? (
+        <button
+          type="button"
+          className="o-btn o-btn-quiet o-sm"
+          title={
+            refreshing
+              ? "Updating stats…"
+              : "Fetch new volume, difficulty and CPC for every saved keyword"
+          }
+          // Busy, not disabled: the spinner stays at full strength.
+          aria-busy={refreshing}
+          disabled={total === null}
+          onClick={() => {
+            if (!refreshing) setConfirming(true);
+          }}
+        >
+          {refreshing ? (
+            <Spinner size="xs" />
+          ) : (
+            <ArrowClockwiseIcon aria-hidden />
+          )}
+          Update stats
+        </button>
+      ) : null}
       <Dialog open={confirming} onOpenChange={setConfirming}>
         <DialogContent
           className="o-area-saved-keywords o-sk-dialog gap-0 p-0 sm:max-w-md"

@@ -46,8 +46,30 @@ export const researchKeywordsSchema = z.object({
   groupKeywords: z.boolean().optional().default(false),
 });
 
+export const plannerImportMetadataSchema = z.object({
+  dateRange: z.string().max(300).optional(),
+  currency: z
+    .string()
+    .regex(/^[A-Z]{3}$/)
+    .optional(),
+  volumeRange: z
+    .object({
+      min: z.number().int().nonnegative(),
+      max: z.number().int().nonnegative(),
+    })
+    .refine((value) => value.min <= value.max)
+    .optional(),
+  competitionLabel: z.string().max(40).optional(),
+  averageCpc: z.number().nonnegative().optional(),
+  lowBid: z.number().nonnegative().optional(),
+  highBid: z.number().nonnegative().optional(),
+});
+
+export type PlannerImportMetadata = z.infer<typeof plannerImportMetadataSchema>;
+
 export const savedKeywordMetricSchema = z.object({
   keyword: z.string().min(1),
+  planner: plannerImportMetadataSchema.optional(),
   searchVolume: z.number().int().nonnegative().nullable().optional(),
   cpc: z.number().nonnegative().nullable().optional(),
   competition: z.number().min(0).max(1).nullable().optional(),
@@ -72,6 +94,8 @@ export const savedKeywordMetricSchema = z.object({
     )
     .optional(),
 });
+
+export type SavedKeywordMetric = z.infer<typeof savedKeywordMetricSchema>;
 
 export const saveKeywordsSchema = z
   .object({

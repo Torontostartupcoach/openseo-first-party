@@ -1,3 +1,4 @@
+import { z } from "zod";
 import {
   reportRange,
   buildGscFilters,
@@ -224,5 +225,28 @@ export const getSearchPerformanceDetail = createServerFn({ method: "POST" })
         prevTrend: buildDailyTrend(previous.rows, prev.startDate, prev.endDate),
         related: toDimensionRows(related.rows),
       };
+    });
+  });
+
+/** Free search performance for the project's own saved keywords. */
+export const getSavedKeywordPerformance = createServerFn({ method: "POST" })
+  .middleware(requireProjectRead)
+  .validator(
+    z.object({
+      projectId: z.string().min(1),
+      dateRange: z.enum(["last_7_days", "last_28_days", "last_3_months"]),
+      device: z.enum(["DESKTOP", "MOBILE", "TABLET"]).optional(),
+      country: z
+        .string()
+        .regex(/^[a-zA-Z]{3}$/)
+        .optional(),
+    }),
+  )
+  .handler(async ({ data, context }) => {
+    const { loadSavedKeywordPerformance } =
+      await import("@/server/features/gsc/services/savedKeywordPerformance");
+    return loadSavedKeywordPerformance({
+      ...data,
+      projectId: context.projectId,
     });
   });

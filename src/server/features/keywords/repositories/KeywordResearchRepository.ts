@@ -67,7 +67,9 @@ type Metric = Omit<KeywordMetricRecord, "id" | "fetchedAt">;
  * upsert must never target the same keyword twice in one statement. */
 async function upsertKeywordMetrics(
   market: Pick<Metric, "projectId" | "locationCode" | "languageCode">,
-  metrics: Omit<Metric, keyof typeof market>[],
+  metrics: (Omit<Metric, keyof typeof market | "plannerMetadata"> & {
+    plannerMetadata?: string | null;
+  })[],
 ) {
   if (!metrics.length) return;
   const { projectId, locationCode, languageCode } = market;
@@ -80,6 +82,7 @@ async function upsertKeywordMetrics(
       .values(
         rows.map((row) => ({
           ...row,
+          plannerMetadata: row.plannerMetadata ?? null,
           projectId,
           locationCode,
           languageCode,
@@ -100,6 +103,7 @@ async function upsertKeywordMetrics(
           keywordDifficulty: sql`excluded.keyword_difficulty`,
           intent: sql`excluded.intent`,
           monthlySearches: sql`excluded.monthly_searches`,
+          plannerMetadata: sql`excluded.planner_metadata`,
           fetchedAt: sql`excluded.fetched_at`,
         },
       }),

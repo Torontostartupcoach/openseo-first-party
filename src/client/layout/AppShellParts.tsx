@@ -1,14 +1,9 @@
 import { Link } from "@tanstack/react-router";
 import { useState } from "react";
-import {
-  WarningIcon,
-  ArrowSquareOutIcon,
-  InfoIcon,
-} from "@phosphor-icons/react";
+import { WarningIcon, InfoIcon } from "@phosphor-icons/react";
 import { AppBanner } from "@/client/layout/AppBanner";
 import { dataforseoHelpLinkOptions } from "@/client/navigation/items";
 import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
-import { Btn, btnClass, GlassDialog } from "@/client/components/optic";
 
 function SeoApiStatusBanners({
   shouldShowSeoApiWarning,
@@ -26,7 +21,7 @@ function SeoApiStatusBanners({
   return (
     <>
       {shouldShowSeoApiWarning ? (
-        <AppBanner variant="warning" icon={icon}>
+        <AppBanner variant="info" icon={icon}>
           {isEveryAppClientAuthMode() ? (
             <>
               DataForSEO isn&apos;t set up on your Every App gateway yet. An
@@ -37,8 +32,9 @@ function SeoApiStatusBanners({
             </>
           ) : (
             <>
-              Setup needed: add your DataForSEO API key to use OpenSEO features.
-              See the quick steps on the {helpLink}.
+              Imported keywords, Search Console, Analytics and basic audits work
+              without DataForSEO. For optional live search and backlink data,
+              see the {helpLink}.
             </>
           )}
         </AppBanner>
@@ -94,49 +90,4 @@ function LegacyDockerBanner() {
   );
 }
 
-function MissingSeoSetupModal({ onClose }: { onClose: () => void }) {
-  const everyApp = isEveryAppClientAuthMode();
-  return (
-    <GlassDialog
-      closeButton
-      className="[--o-dialog-title-h:32px]"
-      onClose={onClose}
-      title={
-        <span className="flex items-center gap-2">
-          <span className="inline-flex size-8 shrink-0 items-center justify-center rounded-full bg-warning/20 text-warning">
-            <WarningIcon className="size-4" aria-hidden />
-          </span>
-          {everyApp ? "DataForSEO isn't set up yet" : "One quick setup step"}
-        </span>
-      }
-      description={
-        everyApp ? (
-          <>
-            An owner or admin sets it on your Every App gateway with{" "}
-            <code>pnpm everyapp secret set DATAFORSEO_API_KEY</code>, or{" "}
-            <code>TREG_API_TOKEN</code> to use treg instead.
-          </>
-        ) : (
-          "Add your DataForSEO API key to start using OpenSEO."
-        )
-      }
-      actions={
-        <>
-          <Btn variant="quiet" onClick={onClose}>
-            Dismiss
-          </Btn>
-          <Link
-            {...dataforseoHelpLinkOptions}
-            onClick={onClose}
-            className={btnClass("primary")}
-          >
-            Open setup guide
-            <ArrowSquareOutIcon aria-hidden />
-          </Link>
-        </>
-      }
-    />
-  );
-}
-
-export { LegacyDockerBanner, MissingSeoSetupModal, SeoApiStatusBanners };
+export { LegacyDockerBanner, SeoApiStatusBanners };

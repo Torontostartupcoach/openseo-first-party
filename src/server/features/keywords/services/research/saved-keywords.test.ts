@@ -3,6 +3,7 @@ import { saveKeywords } from "./saved-keywords";
 
 const mocks = vi.hoisted(() => ({
   addTagsToSavedKeywords: vi.fn(),
+  upsertKeywordMetrics: vi.fn(),
   replaceTagsForSavedKeywords: vi.fn(),
   saveKeywordsToProject: vi.fn(),
   countSavedKeywordsForOrganization: vi.fn(),
@@ -67,6 +68,35 @@ describe("saved keyword service", () => {
       savedKeywordIds: ["saved_1", "saved_2"],
       tagNames: ["Content", "BOFU"],
     });
+  });
+
+  it("saves imported metrics and Keyword Planner provenance through the existing service", async () => {
+    mocks.saveKeywordsToProject.mockResolvedValue([savedKeywordRow]);
+    await saveKeywords({
+      organizationId: "org_1",
+      projectId: "project_1",
+      keywords: ["technical seo"],
+      locationCode: 2840,
+      languageCode: "en",
+      metrics: [
+        {
+          keyword: "technical seo",
+          searchVolume: 200,
+          planner: { currency: "CAD", lowBid: 1.2 },
+        },
+      ],
+    });
+    expect(mocks.upsertKeywordMetrics).toHaveBeenCalledWith(
+      expect.objectContaining({ projectId: "project_1" }),
+      [
+        expect.objectContaining({
+          keyword: "technical seo",
+          searchVolume: 200,
+          keywordDifficulty: null,
+          plannerMetadata: JSON.stringify({ currency: "CAD", lowBid: 1.2 }),
+        }),
+      ],
+    );
   });
 
   it("replaces tags only for the exact saved keyword rows returned by save", async () => {

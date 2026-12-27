@@ -5,7 +5,7 @@ import { AuditService } from "./AuditService";
 import { AUDIT_LIMITS } from "./audit-capacity";
 import { AppError } from "@/server/lib/errors";
 import { FeatureFlag, isFeatureFlagOn } from "@/server/lib/featureFlags";
-import { hasDataforseoAccess } from "@/server/lib/provider-access";
+import { hasLighthouseAccess } from "@/server/lib/provider-access";
 import { resolveNextCheckAt } from "@/server/features/rank-tracking/services/configSchedule";
 import { excludePathsSchema } from "@/shared/audit-exclude-paths";
 import type { saveAuditScheduleSchema } from "@/types/schemas/audit";
@@ -26,7 +26,7 @@ export async function getSchedule(
     AuditRepository.getAuditUsageForOrganization(organizationId, projectId),
     AuditService.resolveAuditLimitTier(customer),
     isFeatureFlagOn(FeatureFlag.PauseScheduledSiteAudits),
-    hasDataforseoAccess(),
+    hasLighthouseAccess(),
   ]);
   return {
     schedule: schedule
@@ -73,7 +73,7 @@ export async function saveSchedule(
     renderJavaScript,
     lighthouseStrategy,
   } = await AuditService.validateOptions({ ...input, limitTier });
-  if (lighthouseStrategy === "auto" && !(await hasDataforseoAccess()))
+  if (lighthouseStrategy === "auto" && !(await hasLighthouseAccess()))
     throw new AppError("DATAFORSEO_AUTH_FAILED");
   const saved = await schedules.save(identity, {
     startUrl,

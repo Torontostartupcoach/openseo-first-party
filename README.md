@@ -2,6 +2,8 @@
 
 > Open source alternative to Semrush and Ahrefs
 
+**First-party fork:** imported Google Keyword Planner demand, Search Console ranking observations, and optional paid integrations. See [first-party setup](docs/FIRST_PARTY_SEO.md) and the [build plan](docs/maintainers/FIRST_PARTY_BUILD_PLAN.md).
+
 OpenSEO is an SEO tool for _the people_. If tools like Semrush or Ahrefs are too expensive or bloated, OpenSEO is a pay-as-you-go alternative that you actually control.
 
 > All-in-one SEO tool for you and your AI agent.
@@ -61,7 +63,7 @@ everyapp install https://github.com/every-app/open-seo
 
 ### DataForSEO API Key
 
-You need a DataForSEO API key to get SEO data, or a [treg](https://treg.to) account which also gives access to DataForSEO. See [`docs/DATAFORSEO_API_KEY.md`](./docs/DATAFORSEO_API_KEY.md).
+For optional live SERPs, backlink data and provider research features, use a DataForSEO API key or a [treg](https://treg.to) account. Imported keywords, Search Console, Analytics and basic audits are available without either. See [first-party setup](docs/FIRST_PARTY_SEO.md).
 
 ### Other options
 

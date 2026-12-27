@@ -6,7 +6,7 @@ Already running the older single-container image (`ghcr.io/every-app/open-seo`)?
 
 ## Install
 
-You need Docker Engine or Docker Desktop with Compose, at least 4 GiB of memory for Docker, and a [DataForSEO API key](./DATAFORSEO_API_KEY.md) (or a [treg token](./DATAFORSEO_API_KEY.md#no-dataforseo-account-use-treg)). Every command below runs from the repository root:
+You need Docker Engine or Docker Desktop with Compose and at least 4 GiB of memory for Docker. Build the first-party fork from source using the [first-party setup](FIRST_PARTY_SEO.md). DataForSEO and treg credentials are optional. Every command below runs from the repository root:
 
 ```sh
 git clone https://github.com/every-app/open-seo.git
@@ -15,7 +15,7 @@ export COMPOSE_FILE=deploy/standalone/compose.yaml
 cp deploy/standalone/.env.example deploy/standalone/.env
 ```
 
-In `deploy/standalone/.env`, set `STORAGE_SECRET_KEY` to a unique random value (for example the output of `openssl rand -hex 32`) and `DATAFORSEO_API_KEY` to your key. Leave `BETTER_AUTH_URL=http://localhost:3001` for use on this machine. Then start OpenSEO:
+In `deploy/standalone/.env`, set `STORAGE_SECRET_KEY` to a unique random value (for example the output of `openssl rand -hex 32`) and, if you want optional paid features, `DATAFORSEO_API_KEY` to your key. Leave `BETTER_AUTH_URL=http://localhost:3001` for use on this machine. Then start OpenSEO:
 
 ```sh
 docker compose pull
@@ -62,6 +62,7 @@ docker compose up -d --force-recreate init web crawl-gateway
 | Variable                                   | Purpose                                                                                                                    |
 | ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
 | `DATAFORSEO_API_KEY`                       | Base64-encoded `login:password`; keyword, backlink, rank and site data                                                     |
+| `PAGESPEED_INSIGHTS_API_KEY`               | Optional Google PageSpeed Insights API key for Lighthouse checks                                                           |
 | `TREG_API_TOKEN`                           | Optional, instead of `DATAFORSEO_API_KEY`: the same data, bought per call through treg (see the DataForSEO key guide)      |
 | `OPENROUTER_API_KEY`                       | Website research and AI prompt suggestions                                                                                 |
 | `OPENROUTER_BASE_URL`                      | Optional base URL of another OpenAI-compatible server (vLLM, LiteLLM, Ollama); set `OPENROUTER_MODEL` to a model it serves |
@@ -81,7 +82,7 @@ Open **Site Audit → Configure schedule** to run a crawl weekly or on the last 
 
 Keep the stack running. OpenSEO checks for due audits every five minutes. If the stack was offline or another audit is running, OpenSEO catches up once. Check the next time shown in Site Audit after daylight saving changes.
 
-Each audit can crawl up to 10,000 pages, including with JavaScript rendering. Schedules start at 50 pages with both paid options off. Rendering requires `CONTEXT_API_KEY`. Lighthouse needs DataForSEO access and can run up to 20 checks per audit. You pay providers directly. OpenSEO skips a run if a required provider is missing.
+Each audit can crawl up to 10,000 pages, including with JavaScript rendering. Schedules start at 50 pages with both paid options off. Rendering requires `CONTEXT_API_KEY`. Lighthouse needs PageSpeed Insights or DataForSEO access and can run up to 20 checks per audit. You pay providers directly. OpenSEO skips a run if a required provider is missing.
 
 Self-hosted installs have no cumulative audit limit. Reports use disk space until you delete them. Switching to **Manual** stops future runs and leaves reports and running audits alone. Delete a running audit to stop it.
 

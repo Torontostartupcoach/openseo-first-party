@@ -4,6 +4,15 @@
 
 **Starting point:** upstream OpenSEO v0.1.38, commit `326d05619022b6d31d6cf99f086730af4c6767bc`, MIT license. The fork is [Torontostartupcoach/openseo-first-party](https://github.com/Torontostartupcoach/openseo-first-party). It is an independent development project. Existing upstream installations keep running separately.
 
+## Alpha implementation status (27 December 2026)
+
+- M0: isolated Docker baseline and local database migrations verified; current fork package builds successfully.
+- M1: global DataForSEO setup prompt removed; paid keyword enrichment is explicit and no-provider keyword research and tracking routes provide first-party workflows.
+- M2: native Keyword Planner CSV/TSV import, exact/ranged demand, metadata, monthly history, and dual-dialect migration implemented and covered by tests.
+- M3: on-demand finalized Search Console period comparisons implemented for saved terms. GSC history remains the source of truth and query-level reports provide historical charts. Background scheduled local observation storage remains follow-up work; Google OAuth is needed to verify real property data.
+- M4: imported keyword demand and observed GSC performance combined with date, device, country, term and position filters.
+- M5: free PageSpeed Insights adapter, source-build and fast prebuilt-runtime Docker packaging implemented. Basic crawl and PageSpeed tests need live end-to-end acceptance with a chosen website/key.
+
 ## First release and acceptance
 
 A person can run the fork locally using Docker, create an account and project, import a Keyword Planner export, connect their Search Console property, review observed keyword performance over time, identify opportunities, and run a basic site audit. The same saved data is accessible through supported MCP tools. Core workflows use zero DataForSEO, treg, Cloro, Context, or LLM API calls with the paid providers absent. Hosting and infrastructure costs depend on deployment.
@@ -14,14 +23,14 @@ Live SERP snapshots, competitor rankings, backlinks, and AI visibility remain op
 
 All work uses the fork's existing TypeScript, pnpm, TanStack, Optic, Drizzle SQLite/Postgres, Vitest, and standalone Docker stack. Preserve the existing feature entry points and tenant isolation. Land small, independently verifiable changes with meaningful commits. Implement core behavior before polishing the interface.
 
-| Milestone | Scope | Exit condition | Estimated focused effort |
-|---|---|---|---|
-| M0 | Fork and baseline | Separate checkout, upstream reference, baseline build and isolated smoke run recorded | 0.5–1 day |
-| M1 | No paid provider required | Fresh installation with empty paid keys supports projects, saved keywords, GSC, GA4, basic audits; unavailable actions explain requirements | 1–2 days |
-| M2 | Keyword Planner import | Native file/paste import parses and persists actual metrics with provenance and market targeting; paid enrichment is explicit | 1–2 days |
-| M3 | Search Console monitoring | Scheduled and manual query observations, historical comparison, tracked keyword views and accurate missing-data states | 2–3 days |
-| M4 | Opportunity view | Imported demand joins to matching GSC query observations, target pages, filters and action signals | 1–2 days |
-| M5 | Free page performance and release | Free audit path, Docker build, regression tests, demo, installation guide and release candidate | 1–2 days |
+| Milestone | Scope                             | Exit condition                                                                                                                              | Estimated focused effort |
+| --------- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------ |
+| M0        | Fork and baseline                 | Separate checkout, upstream reference, baseline build and isolated smoke run recorded                                                       | 0.5–1 day                |
+| M1        | No paid provider required         | Fresh installation with empty paid keys supports projects, saved keywords, GSC, GA4, basic audits; unavailable actions explain requirements | 1–2 days                 |
+| M2        | Keyword Planner import            | Native file/paste import parses and persists actual metrics with provenance and market targeting; paid enrichment is explicit               | 1–2 days                 |
+| M3        | Search Console monitoring         | Scheduled and manual query observations, historical comparison, tracked keyword views and accurate missing-data states                      | 2–3 days                 |
+| M4        | Opportunity view                  | Imported demand joins to matching GSC query observations, target pages, filters and action signals                                          | 1–2 days                 |
+| M5        | Free page performance and release | Free audit path, Docker build, regression tests, demo, installation guide and release candidate                                             | 1–2 days                 |
 
 Target a usable internal alpha in 5 working days and a validated candidate in approximately 7–12 focused working days, subject to the baseline build and OAuth configuration. The critical path is M0 → M1 → M2 → M3. M4 and free Lighthouse work can proceed independently after their contracts are agreed. Basic existing audit support is sufficient for the internal alpha.
 
@@ -69,17 +78,17 @@ Target a usable internal alpha in 5 working days and a validated candidate in ap
 
 ## Capability rules
 
-| Data | Source | First release |
-|---|---|---|
-| Keyword demand, seasonality, bids | User-provided Keyword Planner exports | Required |
-| Observed Google rankings, clicks, impressions, index | Search Console | Required |
-| Traffic/conversions | Existing GA4 integration | Preserve and verify |
-| Crawl issues | Existing crawler | Required |
-| Page performance | PageSpeed Insights / local Lighthouse | Release candidate |
-| Bing rankings | Bing Webmaster Tools | Follow-up |
-| Trends | User export or approved Trends API access | Follow-up |
-| Backlinks and arbitrary SERPs | Optional provider or explicitly sourced import | Follow-up |
-| AI search and competitor intelligence | Optional provider or public site analysis | Follow-up |
+| Data                                                 | Source                                         | First release       |
+| ---------------------------------------------------- | ---------------------------------------------- | ------------------- |
+| Keyword demand, seasonality, bids                    | User-provided Keyword Planner exports          | Required            |
+| Observed Google rankings, clicks, impressions, index | Search Console                                 | Required            |
+| Traffic/conversions                                  | Existing GA4 integration                       | Preserve and verify |
+| Crawl issues                                         | Existing crawler                               | Required            |
+| Page performance                                     | PageSpeed Insights / local Lighthouse          | Release candidate   |
+| Bing rankings                                        | Bing Webmaster Tools                           | Follow-up           |
+| Trends                                               | User export or approved Trends API access      | Follow-up           |
+| Backlinks and arbitrary SERPs                        | Optional provider or explicitly sourced import | Follow-up           |
+| AI search and competitor intelligence                | Optional provider or public site analysis      | Follow-up           |
 
 Google Ads API access and permitted use are a separate approval question. Keyword Planner imports are the first-release route. Verify applicable terms and permissions before adding a direct Ads API integration. See [Google Ads developer policies](https://support.google.com/adspolicy/answer/6169371), [Keyword Planner metrics](https://support.google.com/google-ads/answer/3022575), [Search Console API](https://developers.google.com/webmaster-tools/v1/searchanalytics/query), and [PageSpeed Insights API](https://developers.google.com/speed/docs/insights/v5/get-started).
 

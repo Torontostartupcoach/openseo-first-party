@@ -3,7 +3,6 @@ import { defineConfig, type ViteUserConfig } from "vitest/config";
 import { loadEnv, type Rolldown } from "vite";
 import viteReact from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
-import { cloudflare } from "@cloudflare/vite-plugin";
 import { devtools } from "@tanstack/devtools-vite";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
@@ -67,6 +66,7 @@ export default defineConfig(
       };
     }
 
+    const { cloudflare } = await import("@cloudflare/vite-plugin");
     const env = loadEnv(mode, process.cwd(), "");
     const port = process.env.PORT
       ? Number(process.env.PORT)

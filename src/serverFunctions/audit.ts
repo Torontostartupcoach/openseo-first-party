@@ -1,3 +1,4 @@
+import { hasLighthouseAccess } from "@/server/lib/provider-access";
 import { AppError } from "@/server/lib/errors";
 import {
   getSchedule,
@@ -31,6 +32,12 @@ export const startAudit = createServerFn({ method: "POST" })
   .middleware(requireProjectContext)
   .validator(startAuditSchema)
   .handler(async ({ data, context }) => {
+    if (data.lighthouseStrategy === "auto" && !(await hasLighthouseAccess())) {
+      throw new AppError(
+        "VALIDATION_ERROR",
+        "Configure PageSpeed Insights or DataForSEO before running Lighthouse checks.",
+      );
+    }
     const limitTier = await AuditService.resolveAuditLimitTier(context);
     // The dashboard's scan button always asks for rendering; installs with no
     // renderer (Docker without a Context key) crawl without it instead of
@@ -139,6 +146,7 @@ export const getAuditCapabilities = createServerFn({ method: "POST" })
   .validator(getAuditHistorySchema)
   .handler(async () => ({
     canRenderJavaScript: await isAuditRenderingAllowed(),
+    canRunLighthouse: await hasLighthouseAccess(),
     // Saving and replaying Shopify crawler access needs the optional
     // CRAWLER_ACCESS_SECRET.
     canStoreCrawlerAccess: await CrawlerCredentialService.hasEncryptionKey(),

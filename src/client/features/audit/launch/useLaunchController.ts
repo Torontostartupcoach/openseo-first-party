@@ -228,6 +228,7 @@ export function useAuditFields(
     launchForm,
     maxPagesLimit,
     canRenderJavaScript: capabilitiesQuery.data?.canRenderJavaScript,
+    canRunLighthouse: capabilitiesQuery.data?.canRunLighthouse,
     syncScopeForUrl: (nextUrl: string) => {
       // An explicit pick sticks even when it stops fitting the input (e.g.
       // Subfolder after the path is deleted) — submit validation explains

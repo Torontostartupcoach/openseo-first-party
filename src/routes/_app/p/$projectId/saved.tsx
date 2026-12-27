@@ -299,6 +299,7 @@ function SavedKeywordsPage() {
               // down when it arrives; an empty project has its own actions.
               !readOnly && total !== 0 && !totalFailed ? (
                 <SavedKeywordsHeadActions
+                  projectId={projectId}
                   total={total}
                   refreshing={refreshMetricsMutation.isPending}
                   onImport={() => setDialog("import")}

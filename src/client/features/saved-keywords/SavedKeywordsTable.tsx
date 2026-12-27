@@ -69,8 +69,43 @@ export function SavedKeywordsTable({
       align: "end",
       sortable: true,
       help: "Average monthly searches",
+      cell: (row) => {
+        const range = row.planner?.volumeRange;
+        const value =
+          row.searchVolume != null
+            ? fmtInt(row.searchVolume)
+            : range
+              ? `${fmtInt(range.min)}–${fmtInt(range.max)}`
+              : null;
+        return value == null ? (
+          nil
+        ) : (
+          <span
+            title={
+              row.planner
+                ? `Keyword Planner import${row.planner.dateRange ? ` · ${row.planner.dateRange}` : ""}`
+                : "Average monthly searches"
+            }
+          >
+            {value}
+          </span>
+        );
+      },
+    },
+    {
+      id: "source",
+      header: "Source",
+      width: "110px",
       cell: (row) =>
-        row.searchVolume == null ? nil : fmtInt(row.searchVolume),
+        row.planner ? (
+          <span title={row.planner.dateRange}>Keyword Planner</span>
+        ) : row.fetchedAt ? (
+          <span title="Existing supplied or provider metrics">
+            Other metrics
+          </span>
+        ) : (
+          nil
+        ),
     },
     {
       id: "keywordDifficulty",

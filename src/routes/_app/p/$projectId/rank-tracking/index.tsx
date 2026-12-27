@@ -1,12 +1,16 @@
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
+import { PageFrame, PageHead } from "@/client/components/optic";
+import { SavedKeywordPerformance } from "@/client/features/saved-keywords/SavedKeywordPerformance";
 import { queryClient as appQueryClient } from "@/client/tanstack-db/queryClient";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
 import { useState } from "react";
 import {
   createFileRoute,
+  Link,
   stripSearchParams,
   useNavigate,
 } from "@tanstack/react-router";
-import { useQueryClient } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { TrackerListPage } from "@/client/features/rank-tracking/optic/TrackerListPage";
 import { TrackerFormDialog } from "@/client/features/rank-tracking/optic/TrackerFormDialog";
 import { rankTrackingListSearchSchema } from "@/types/schemas/rank-tracking-search";
@@ -32,6 +36,12 @@ function RankTrackingIndex() {
   const search = Route.useSearch();
   const queryClient = useQueryClient();
   const [showAdd, setShowAdd] = useState(false);
+  const [liveTracking, setLiveTracking] = useState(false);
+  const providerQuery = useQuery({
+    queryKey: ["seoApiKeyStatus"],
+    queryFn: () => getSeoApiKeyStatus(),
+  });
+  const hasLiveProvider = providerQuery.data?.serpConfigured === true;
 
   const invalidateConfigs = () => {
     void queryClient.invalidateQueries({
@@ -41,6 +51,40 @@ function RankTrackingIndex() {
       queryKey: ["rankTrackingConfigSummaries", projectId],
     });
   };
+
+  if (!liveTracking || !hasLiveProvider)
+    return (
+      <PageFrame
+        head={
+          <PageHead
+            title="Rank Tracking"
+            description="Track observed positions and search traffic for your saved keywords."
+            actions={
+              <>
+                <Link
+                  to="/p/$projectId/saved"
+                  params={{ projectId }}
+                  className="o-btn o-btn-secondary"
+                >
+                  Manage keywords
+                </Link>
+                {hasLiveProvider ? (
+                  <button
+                    type="button"
+                    className="o-btn o-btn-quiet"
+                    onClick={() => setLiveTracking(true)}
+                  >
+                    Live SERP trackers
+                  </button>
+                ) : null}
+              </>
+            }
+          />
+        }
+      >
+        <SavedKeywordPerformance projectId={projectId} />
+      </PageFrame>
+    );
 
   return (
     <>
