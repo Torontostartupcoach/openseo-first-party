@@ -50,6 +50,7 @@ export const {
   projectKeyPages,
   projectResearchLog,
   reports,
+  weeklySeoReportSchedules,
   reportTemplates,
   audits,
   auditSchedules,

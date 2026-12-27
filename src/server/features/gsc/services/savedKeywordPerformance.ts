@@ -36,13 +36,16 @@ function indexObservations(rows: GscSearchAnalyticsRow[]) {
   );
 }
 
-export async function loadSavedKeywordPerformance(input: {
-  projectId: string;
-  dateRange: "last_7_days" | "last_28_days" | "last_3_months";
-  device?: "DESKTOP" | "MOBILE" | "TABLET";
-  country?: string;
-}) {
-  const period = resolveDateRange({ dateRange: input.dateRange });
+export async function loadSavedKeywordPerformance(
+  input: {
+    projectId: string;
+    dateRange: "last_7_days" | "last_28_days" | "last_3_months";
+    device?: "DESKTOP" | "MOBILE" | "TABLET";
+    country?: string;
+  },
+  asOf = new Date(),
+) {
+  const period = resolveDateRange({ dateRange: input.dateRange }, asOf);
   const previous = previousPeriod(period.startDate, period.endDate);
   const filters: GscPerformanceFilter[] = [];
   if (input.device)

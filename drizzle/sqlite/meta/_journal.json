@@ -694,6 +694,13 @@
       "when": 1798382672932,
       "tag": "0098_persist_audit_html_detection",
       "breakpoints": true
+    },
+    {
+      "idx": 99,
+      "version": "6",
+      "when": 1798383254101,
+      "tag": "0099_weekly_seo_report_schedules",
+      "breakpoints": true
     }
   ]
 }

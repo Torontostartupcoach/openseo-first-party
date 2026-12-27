@@ -46,3 +46,18 @@ export const reports = pgTable(
     uniqueIndex("reports_share_token_idx").on(table.shareToken),
   ],
 );
+
+// A project opts into a private, weekly first-party report. The reports
+// themselves use the normal report store and project access checks.
+export const weeklySeoReportSchedules = pgTable("weekly_seo_report_schedules", {
+  projectId: text("project_id")
+    .primaryKey()
+    .references(() => projects.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  requestedByUserId: text("requested_by_user_id").notNull(),
+  nextRunAt: text("next_run_at"),
+  lastReportId: text("last_report_id").references(() => reports.id, {
+    onDelete: "set null",
+  }),
+  lastError: text("last_error"),
+});

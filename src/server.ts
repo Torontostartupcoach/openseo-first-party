@@ -304,6 +304,11 @@ export default {
       }),
       withPgClient(() => runScheduledRankChecks(env)),
       withPgClient(async () => {
+        const { runScheduledFirstPartyReports } =
+          await import("@/server/features/weekly-report/firstPartyReportSchedule");
+        await runScheduledFirstPartyReports(new Date(controller.scheduledTime));
+      }),
+      withPgClient(async () => {
         const { runScheduledDailyKeywords } =
           await import("@/server/features/gsc/services/dailyKeywordSync");
         await runScheduledDailyKeywords(new Date(controller.scheduledTime));
