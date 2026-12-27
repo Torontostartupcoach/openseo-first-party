@@ -1,5 +1,13 @@
 import { sql } from "drizzle-orm";
-import { index, pgTable, text, uniqueIndex } from "drizzle-orm/pg-core";
+import {
+  index,
+  pgTable,
+  text,
+  uniqueIndex,
+  boolean,
+  integer,
+  primaryKey,
+} from "drizzle-orm/pg-core";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
 
@@ -43,4 +51,30 @@ export const gscConnections = pgTable(
       .on(table.connectedByUserId, table.gscAccountId)
       .concurrently(),
   ],
+);
+
+// Daily snapshots belong to a specific connected website. Disconnecting or
+// changing the property removes both the schedule and its stored data.
+export const gscKeywordSyncState = pgTable("gsc_keyword_sync_state", {
+  connectionId: text("connection_id")
+    .primaryKey()
+    .references(() => gscConnections.id, { onDelete: "cascade" }),
+  enabled: boolean("enabled").notNull().default(false),
+  lastSyncedDate: text("last_synced_date"),
+  lastSyncedAt: text("last_synced_at"),
+  lastAttemptAt: text("last_attempt_at"),
+  lastError: text("last_error"),
+});
+
+export const gscKeywordDailySnapshots = pgTable(
+  "gsc_keyword_daily_snapshots",
+  {
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => gscConnections.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    queryCount: integer("query_count").notNull(),
+    rowsJson: text("rows_json").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.connectionId, table.date] })],
 );

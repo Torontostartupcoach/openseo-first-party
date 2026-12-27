@@ -1,4 +1,11 @@
-import { sqliteTable, text, uniqueIndex, index } from "drizzle-orm/sqlite-core";
+import {
+  sqliteTable,
+  text,
+  uniqueIndex,
+  index,
+  integer,
+  primaryKey,
+} from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import { organization } from "./better-auth-schema";
 import { projects } from "./app.schema";
@@ -45,4 +52,30 @@ export const gscConnections = sqliteTable(
       table.gscAccountId,
     ),
   ],
+);
+
+// Daily snapshots belong to a specific connected website. Disconnecting or
+// changing the property removes both the schedule and its stored data.
+export const gscKeywordSyncState = sqliteTable("gsc_keyword_sync_state", {
+  connectionId: text("connection_id")
+    .primaryKey()
+    .references(() => gscConnections.id, { onDelete: "cascade" }),
+  enabled: integer("enabled", { mode: "boolean" }).notNull().default(false),
+  lastSyncedDate: text("last_synced_date"),
+  lastSyncedAt: text("last_synced_at"),
+  lastAttemptAt: text("last_attempt_at"),
+  lastError: text("last_error"),
+});
+
+export const gscKeywordDailySnapshots = sqliteTable(
+  "gsc_keyword_daily_snapshots",
+  {
+    connectionId: text("connection_id")
+      .notNull()
+      .references(() => gscConnections.id, { onDelete: "cascade" }),
+    date: text("date").notNull(),
+    queryCount: integer("query_count").notNull(),
+    rowsJson: text("rows_json").notNull(),
+  },
+  (table) => [primaryKey({ columns: [table.connectionId, table.date] })],
 );

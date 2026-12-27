@@ -73,6 +73,8 @@ export const {
   ga4Connections,
   analyticsKeyConnections,
   gscConnections,
+  gscKeywordSyncState,
+  gscKeywordDailySnapshots,
   telemetryState,
   aiTrackers,
   aiPrompts,

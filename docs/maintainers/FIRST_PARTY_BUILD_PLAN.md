@@ -9,7 +9,7 @@
 - M0: isolated Docker baseline, local database migrations, fork-built Docker startup and healthy runtime verified.
 - M1: global DataForSEO setup prompt removed; paid keyword enrichment is explicit and no-provider keyword research and tracking routes provide first-party workflows.
 - M2: native Keyword Planner CSV/TSV import, exact/ranged demand, metadata, monthly history, and dual-dialect migration implemented and covered by tests. Browser upload of the synthetic UTF-16 fixture confirmed three correctly saved keyword rows.
-- M3: on-demand finalized Search Console period comparisons implemented for saved terms. GSC history remains the source of truth and query-level reports provide historical charts. Background scheduled local observation storage remains follow-up work; Google OAuth is needed to verify real property data.
+- M3: on-demand finalized Search Console period comparisons implemented for saved terms. GSC history remains the source of truth and query-level reports provide historical charts. Opt-in daily Search Console query snapshots now use the existing five-minute cron, with retry backoff and bounded catch-up. Google OAuth and live Search Console/Analytics property reports verified.
 - M4: imported keyword demand and observed GSC performance combined with date, device, country, term and position filters.
 - M5: free PageSpeed Insights adapter, source-build and fast prebuilt-runtime Docker packaging implemented. Basic site audit completed against example.com without paid provider credentials. Live PageSpeed checks need a configured Google API key.
 

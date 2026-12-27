@@ -1,5 +1,6 @@
 import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { PageFrame, PageHead } from "@/client/components/optic";
+import { DailyKeywordUpdates } from "@/client/features/saved-keywords/DailyKeywordUpdates";
 import { SavedKeywordPerformance } from "@/client/features/saved-keywords/SavedKeywordPerformance";
 import { queryClient as appQueryClient } from "@/client/tanstack-db/queryClient";
 import { rankSummariesQueryOptions } from "@/client/features/rank-tracking/queries";
@@ -82,6 +83,7 @@ function RankTrackingIndex() {
           />
         }
       >
+        <DailyKeywordUpdates projectId={projectId} />
         <SavedKeywordPerformance projectId={projectId} />
       </PageFrame>
     );

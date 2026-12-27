@@ -42,6 +42,10 @@ Configure your Google OAuth client and connect your own verified property using 
 - Compare actual observed average position, period change, clicks, impressions and CTR with saved search demand. Filter to positions 4–20 to find possible improvements.
 - Click a keyword to open its Search Console report with history and ranking pages. Connect Analytics separately to see traffic and conversions.
 
+For automatic updates, open **Rank Tracking → Daily ranking updates → Enable automatic updates**. The first scheduled check collects the latest finalized day from the connected Search Console website property (typically three days behind). The checks run every five minutes while the application is online and store one snapshot per data date. A successful date is skipped on later scheduled checks. Use **Sync now** to request an immediate refresh, or **Pause automatic updates** to stop future scheduled requests.
+
+Daily snapshots cover up to 1,000 reported web search queries across devices and countries, including queries that have not been saved as keywords. They contain Google's observed average position, impressions and clicks. The observation-date selector shows the most recent 90 stored dates. Brief downtime is caught up one date per check, up to 30 days; disconnecting or changing the Search Console property deletes its snapshot history. Google can omit low-volume or anonymized queries.
+
 A missing position is an unobserved value. Search Console may omit queries, and the view reads the top 25,000 query rows per period. It cannot measure live position at an arbitrary city or another domain's unverified property. Optional live SERP trackers remain available for installations with a supported provider.
 
 ## Audit pages

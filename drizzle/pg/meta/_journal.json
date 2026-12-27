@@ -526,6 +526,13 @@
       "when": 1798379230052,
       "tag": "0074_keyword_planner_metadata",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1798380743001,
+      "tag": "0075_gsc_daily_keyword_sync",
+      "breakpoints": true
     }
   ]
 }
