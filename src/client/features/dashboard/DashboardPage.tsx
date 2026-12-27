@@ -219,7 +219,7 @@ export function DashboardPage({
                 onRetry={() => void overviewQuery.refetch()}
               />
             )}
-            {!readOnly && activation.domain ? (
+            {!readOnly && activation.domain && provider.data?.configured ? (
               <DashboardLinkActivity
                 projectId={projectId}
                 domain={activation.domain}
@@ -238,7 +238,19 @@ export function DashboardPage({
         </div>
       ) : (
         <div role="tabpanel" aria-label="Backlinks" className="o-dash-view">
-          {activation.domain ? (
+          {provider.isPending ? (
+            <DashboardPlaceholder card="stats" />
+          ) : !provider.data?.configured ? (
+            <section className="o-panel o-thick o-cast">
+              <SectionMessage
+                icon={LinkIcon}
+                title="Backlink tracking requires an optional provider"
+              >
+                Configure DataForSEO or treg to view new, lost and active
+                backlinks in this dashboard.
+              </SectionMessage>
+            </section>
+          ) : activation.domain ? (
             <DashboardBacklinks
               key={activation.domain}
               projectId={projectId}
