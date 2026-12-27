@@ -30,6 +30,9 @@ func TestDelivery(t *testing.T) {
 	html := "<html><body>Actual report</body></html>"
 	r := report{ID: "report", ProjectID: "project", Title: "Weekly SEO report — 2026-12-27", Skill: "weekly-seo", CreatedBy: "OpenSEO weekly report", HTML: html, HTMLBytes: len(html)}
 	client := &http.Client{Transport: fakeTransport(func(req *http.Request) (*http.Response, error) {
+		if req.Header.Get("Authorization") != "Bearer oseo_test" {
+			t.Error("missing MCP bearer authentication")
+		}
 		var request struct{ Params struct{ Name string } }
 		if err := json.NewDecoder(req.Body).Decode(&request); err != nil {
 			t.Error(err)
@@ -46,7 +49,7 @@ func TestDelivery(t *testing.T) {
 		}
 		return &http.Response{StatusCode: http.StatusOK, Body: io.NopCloser(strings.NewReader(string(data))), Header: make(http.Header)}, nil
 	})}
-	cfg := config{base: "http://localhost:3002", project: "project", label: "Example", recipient: "owner@example.com", stateDir: t.TempDir()}
+	cfg := config{apiKey: "oseo_test", base: "http://localhost:3002", project: "project", label: "Example", recipient: "owner@example.com", stateDir: t.TempDir()}
 	mail := &fakeMail{}
 	for i := 0; i < 2; i++ {
 		if err := deliver(context.Background(), cfg, client, mail, now); err != nil {

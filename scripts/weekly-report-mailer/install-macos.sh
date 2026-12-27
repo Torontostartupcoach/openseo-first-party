@@ -2,8 +2,8 @@
 # Install a local, opt-in delivery companion for a single OpenSEO project.
 set -eu
 
-if [ "$#" -lt 4 ] || [ "$#" -gt 5 ]; then
-  echo "Usage: $0 PROJECT_ID PROJECT_LABEL GOG_ACCOUNT RECIPIENT [BASE_URL]" >&2
+if [ "$#" -lt 4 ] || [ "$#" -gt 6 ]; then
+  echo "Usage: $0 PROJECT_ID PROJECT_LABEL GOG_ACCOUNT RECIPIENT [BASE_URL] [API_KEY_FILE]" >&2
   exit 2
 fi
 
@@ -13,6 +13,11 @@ project_label=$2
 account=$3
 recipient=$4
 base_url=${5:-http://localhost:3002}
+api_key_file=${6:-}
+if [ -n "$api_key_file" ]; then
+  case "$api_key_file" in /*) ;; *) echo "Use an absolute API key file path" >&2; exit 2 ;; esac
+  [ -f "$api_key_file" ] || { echo "API key file does not exist" >&2; exit 2; }
+fi
 case "$project" in
   *[!a-zA-Z0-9_-]*|'') echo "Invalid project ID" >&2; exit 2 ;;
 esac
@@ -31,12 +36,12 @@ mkdir -p "$local_dir" "$agents_dir"
 chmod 700 "$local_dir"
 go build -o "$local_dir/weekly-report-mailer" "$root/scripts/weekly-report-mailer/main.go"
 
-python3 - "$generated" "$local_dir" "$service" "$project" "$project_label" "$account" "$recipient" "$gog_path" "$base_url" <<'PY'
+python3 - "$generated" "$local_dir" "$service" "$project" "$project_label" "$account" "$recipient" "$gog_path" "$base_url" "$api_key_file" <<'PY'
 import pathlib
 import plistlib
 import sys
 
-filename, local, service, project, label, account, recipient, gog, base_url = sys.argv[1:]
+filename, local, service, project, label, account, recipient, gog, base_url, api_key_file = sys.argv[1:]
 base = pathlib.Path(local)
 # Keep per-project state separate when the same instance contains several
 # scheduled reports. The initial receipt path is shared with manual delivery.
@@ -57,6 +62,8 @@ data = {
     "StandardOutPath": str(base / (service + ".log")),
     "StandardErrorPath": str(base / (service + ".errors.log")),
 }
+if api_key_file:
+    data["ProgramArguments"].extend(["--api-key-file", api_key_file])
 pathlib.Path(filename).write_bytes(plistlib.dumps(data))
 PY
 chmod 600 "$generated"

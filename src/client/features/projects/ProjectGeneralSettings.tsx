@@ -27,7 +27,6 @@ import {
 import { getFieldError } from "@/client/lib/forms";
 import { toastInitialAudit } from "@/client/features/projects/initialAuditToast";
 import { archiveProject, updateProject } from "@/serverFunctions/projects";
-import { isEveryAppClientAuthMode } from "@/lib/auth-mode";
 import { isDefaultProjectName } from "@/shared/ai-visibility";
 import type { ProjectSummary } from "./types";
 
@@ -244,11 +243,7 @@ function GeneralSection({ project }: { project: ProjectSummary }) {
                   </>
                 }
                 htmlFor={domainId}
-                description={
-                  isEveryAppClientAuthMode()
-                    ? "Adding your website starts a 50-page site audit."
-                    : "Adding your website starts a 50-page scan with JavaScript rendering. Rendering uses your credits."
-                }
+                description="Adding your website starts a 50-page basic site audit."
               >
                 <input
                   id={domainId}

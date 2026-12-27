@@ -1,112 +1,52 @@
-# OpenSEO
+# OpenSEO First Party
 
-> Open source alternative to Semrush and Ahrefs
+Self-hosted SEO reporting and keyword tracking using your own website data. A community fork of [OpenSEO](https://github.com/every-app/open-seo), designed to make the everyday SEO workflow possible without a DataForSEO subscription.
 
-**First-party fork:** imported Google Keyword Planner demand, Search Console ranking observations, and optional paid integrations. See [first-party setup](docs/FIRST_PARTY_SEO.md) and the [build plan](docs/maintainers/FIRST_PARTY_BUILD_PLAN.md).
+## What you can do
 
-OpenSEO is an SEO tool for _the people_. If tools like Semrush or Ahrefs are too expensive or bloated, OpenSEO is a pay-as-you-go alternative that you actually control.
+- Import keyword ideas and historical search demand from Google Keyword Planner CSV or TSV exports.
+- Connect Google Search Console to see observed average rankings, clicks, impressions, CTR and changes over time. Schedule daily ranking snapshots.
+- Connect Google Analytics 4 to track organic traffic and acquisition channels.
+- Crawl your site for technical SEO issues, with optional Google PageSpeed Insights Lighthouse checks.
+- Schedule weekly site audits and weekly private SEO reports comparing rankings, traffic, analytics and audit results.
+- Optionally email saved weekly reports using the local Gmail delivery companion on macOS.
+- Use the included MCP tools to work with your SEO data.
 
-> All-in-one SEO tool for you and your AI agent.
+The core workflow requires no paid SEO data provider. Google integrations require your own Google credentials and website access, and are subject to Google's quotas. Keyword Planner uses imported files; Search Console rankings are observed averages for your verified property. Live SERP checks, competitor keyword research, backlinks, AI visibility and JavaScript-rendered crawls may require optional third-party providers.
 
-Connect with any agent like Claude Code, OpenClaw or Hermes. We have pre-built skills, but you can build your own to tailor OpenSEO to your needs.
+![Saved keywords with imported search demand (synthetic demo data)](docs/images/first-party-saved-keywords.jpg)
 
-<img width="100%" alt="openseo-keyword-research" src="docs/images/openseo-keyword-research.png" />
+## Quick start with Docker
 
-## Hosted Version
-
-Try OpenSEO for free on our website. If you want to support the project, a hosted subscription is $10/month.
-
-[openseo.so](https://openseo.so)
-
-## Why use OpenSEO?
-
-- Best in class MCP and AI Skills.
-- Modern, simple UI.
-  - Focused workflows instead of a bloated, complex SEO suite.
-- No subscriptions.
-  - Bring your own DataForSEO API key and pay only for what you use.
-- Fork and vibe code your own custom tool.
-
-## Main SEO Workflows
-
-- Keyword research
-- Rank tracking
-- Competitor Insights
-- Backlinks
-- Site Audits
-- AI Visibility
-
-## OpenSEO MCP & Agent Skills
-
-OpenSEO exposes an MCP server so AI agents like Claude Code, OpenClaw, and Hermes can use your SEO data directly. Agent Skills are reusable workflows that guide your agent through SEO tasks using the MCP.
-
-- [Set up ChatGPT web or desktop](https://openseo.so/docs/chatgpt) (works on Free and paid ChatGPT plans)
-- [Set up Codex](https://openseo.so/docs/codex-plugin)
-- [Set up OpenSEO MCP](https://openseo.so/docs/mcp)
-- [Set up OpenSEO Agent Skills](https://openseo.so/docs/skills/setup)
-
-## Self-Hosting
-
-### Recommended: EveryApp
-
-EveryApp simplifies self hosting open source apps + personal software. It runs entirely in your Cloudflare account on their $5/month plan.
-
-It's also the company behind OpenSEO. OpenSEO actually started out because I was trying to do SEO for EveryApp. But, then people loved it so much that we paused EveryApp for a while. We've since relaunched it and think it's the best way to self host OpenSEO.
-
-https://everyapp.com/docs/apps/openseo
-
-```bash
-npm install -g everyapp
-everyapp setup --domain apps.yourcompany.com
-everyapp install https://github.com/every-app/open-seo
-```
-
-### DataForSEO API Key
-
-For optional live SERPs, backlink data and provider research features, use a DataForSEO API key or a [treg](https://treg.to) account. Imported keywords, Search Console, Analytics and basic audits are available without either. See [first-party setup](docs/FIRST_PARTY_SEO.md).
-
-### Other options
-
-OpenSEO also supports two standalone self-hosting paths. Both use email and password accounts: the first visitor creates the admin account, teammates join from invitation links, and MCP clients (Claude, ChatGPT, Codex, Cursor) sign in with the same accounts.
-
-- **Docker** - On your own server or computer, with a prebuilt image that is ready in seconds. Works with Compose-based platforms such as Coolify, Portainer and Dokploy. See [`docs/SELF_HOSTING_DOCKER.md`](./docs/SELF_HOSTING_DOCKER.md).
-  - Running the older single-container image? It keeps getting updates; [move to the new setup](./docs/SELF_HOSTING_DOCKER.md#move-from-the-old-docker-image) when you are ready, data included.
-- **Cloudflare** - Self host on Cloudflare, but not with EveryApp. See [`docs/SELF_HOSTING_CLOUDFLARE.md`](./docs/SELF_HOSTING_CLOUDFLARE.md).
-
-For security-conscious setups, two advanced options replace the accounts with your own network controls:
-
-- **Cloudflare Access** in front of the Cloudflare deploy, so Cloudflare checks every request before it reaches OpenSEO. See [`docs/SELF_HOSTING_CLOUDFLARE.md`](./docs/SELF_HOSTING_CLOUDFLARE.md).
-- **No sign-in on Docker**, behind Tailscale, a private network or your own authenticating proxy. See [Without sign-in](./docs/SELF_HOSTING_DOCKER.md#without-sign-in-advanced).
-
-## Costs
-
-OpenSEO needs a [DataForSEO](https://dataforseo.com/?aff=255379) API key so that you can get SEO data. You pay them directly when self hosting.
-
-See [openseo.so/pricing](https://openseo.so/pricing)
-
-When you self host, your costs will be slightly lower than the estimates on our website. The way the hosted service makes money is by charging 28% extra for every request we make to DataForSEO.
-
-## Local Development
-
-See [`docs/LOCAL_DEVELOPMENT.md`](./docs/LOCAL_DEVELOPMENT.md).
-
-## Contributing
-
-Creating clear issues is the best way to contribute.
-
-Read more here: [`.github/CONTRIBUTING.md`](./.github/CONTRIBUTING.md)
-
-We have this skill: `/simple-issue-description` which helps.
+Install [Docker Desktop](https://www.docker.com/products/docker-desktop/) or Docker Engine with Compose, Git and OpenSSL. Allocate at least 4 GB of memory to Docker.
 
 ```sh
-npx skills add every-app/open-seo --skill simple-issue-description
+git clone https://github.com/Torontostartupcoach/openseo-first-party.git
+cd openseo-first-party
+./deploy/standalone/install.sh
 ```
 
-## Community
+The installer generates local storage credentials and builds the app from source. The first build may take several minutes. Open [http://localhost:3001](http://localhost:3001) and create your administrator account.
 
-Join Discord to chat: [Discord](https://discord.gg/c9uGs3cFXr)
+For published container images, install with `./deploy/standalone/install.sh --image` once the release image is available. The image is `ghcr.io/torontostartupcoach/openseo-first-party`. See the [Docker guide](docs/SELF_HOSTING_DOCKER.md) for manual installation, Windows, upgrades, backup and restore, and HTTPS.
 
-Follow along for updates:
+## Set up your first project
 
-- Follow on X: https://x.com/bensenescu
-- Sign up for the mailing list on our website: [openseo.so](https://openseo.so)
+1. Create a project and enter your website, country and language.
+2. [Connect Search Console](docs/SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md) and [Google Analytics 4](docs/SELF_HOSTING_GOOGLE_ANALYTICS.md) with your Google OAuth client.
+3. Export keywords from Keyword Planner and import them under **Saved Keywords**.
+4. Enable **Daily ranking updates** under **Rank Tracking**.
+5. Configure [PageSpeed Insights and scheduled audits](docs/FIRST_PARTY_SEO.md#audit-pages).
+6. Enable **Weekly SEO report** under **Reports**.
+
+See the [first-party SEO guide](docs/FIRST_PARTY_SEO.md) for the full workflow and optional email delivery instructions.
+
+## Development and contributions
+
+- [Local development](docs/LOCAL_DEVELOPMENT.md)
+- [Report a bug or request a feature](https://github.com/Torontostartupcoach/openseo-first-party/issues)
+- [Release notes](docs/release-notes/v0.1.39.md)
+
+## License and acknowledgments
+
+OpenSEO First Party is distributed under the [MIT license](LICENSE). It builds on the work of the original [OpenSEO](https://github.com/every-app/open-seo) maintainers and contributors.

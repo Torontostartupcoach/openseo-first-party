@@ -1,29 +1,36 @@
 # Docker Self-Hosting
 
-Run OpenSEO on your own server or computer with Docker Compose. The image is prebuilt (`ghcr.io/every-app/open-seo-standalone`), so OpenSEO is ready a few seconds after it starts. You sign in with email and password accounts: the first visitor creates the administrator's account and teammates join from invitation links. You pay DataForSEO, OpenRouter and any rendering provider directly.
-
-Already running the older single-container image (`ghcr.io/every-app/open-seo`)? It keeps getting updates. When you are ready, [move to this setup](#move-from-the-old-docker-image); your data comes with you.
+Run OpenSEO First Party on your own computer or server. The default installation uses email and password accounts and keeps the application bound to localhost. Core SEO features work with free or first-party data sources.
 
 ## Install
 
-You need Docker Engine or Docker Desktop with Compose and at least 4 GiB of memory for Docker. Build the first-party fork from source using the [first-party setup](FIRST_PARTY_SEO.md). DataForSEO and treg credentials are optional. Every command below runs from the repository root:
+Install Docker Engine or Docker Desktop with Compose, Git and OpenSSL. Allocate at least 4 GiB of memory to Docker.
 
 ```sh
-git clone https://github.com/every-app/open-seo.git
-cd open-seo
+git clone https://github.com/Torontostartupcoach/openseo-first-party.git
+cd openseo-first-party
+./deploy/standalone/install.sh
+```
+
+The script creates private storage credentials and builds from source. For an available published image, use `./deploy/standalone/install.sh --image`. The first visitor at <http://localhost:3001> creates the administrator account; do this before exposing the installation.
+
+### Manual installation (including Windows)
+
+Copy `deploy/standalone/.env.example` to `deploy/standalone/.env` and replace both storage credentials with unique random values. Keep `AUTH_MODE=password` and the default URL for a local installation. Run these commands from the repository root:
+
+```sh
+docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml -f deploy/standalone/compose.build.yaml up -d --build
+docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml logs init
+```
+
+Once a release image is available, omit the build overlay and use `up -d --pull always`. For a different local port, edit both `PORT` and `BETTER_AUTH_URL` before starting.
+
+For the remaining commands in this guide, use the following shell configuration (PowerShell users can set the same variables with `$env:COMPOSE_FILE` and `$env:COMPOSE_ENV_FILES`):
+
+```sh
 export COMPOSE_FILE=deploy/standalone/compose.yaml
-cp deploy/standalone/.env.example deploy/standalone/.env
+export COMPOSE_ENV_FILES=deploy/standalone/.env
 ```
-
-In `deploy/standalone/.env`, set `STORAGE_SECRET_KEY` to a unique random value (for example the output of `openssl rand -hex 32`) and, if you want optional paid features, `DATAFORSEO_API_KEY` to your key. Leave `BETTER_AUTH_URL=http://localhost:3001` for use on this machine. Then start OpenSEO:
-
-```sh
-docker compose pull
-docker compose up -d
-docker compose logs -f init
-```
-
-Wait for `OpenSEO initialized and ready.`, open <http://localhost:3001> and create the administrator's account. Registration closes once that account exists, so create it before you put the installation on the internet.
 
 ### Coolify, Portainer and Dokploy
 
@@ -72,7 +79,7 @@ docker compose up -d --force-recreate init web crawl-gateway
 | `GOOGLE_MAPS_API_KEY`                      | Optional map for Local SEO; see [`GOOGLE_MAPS_SETUP.md`](./GOOGLE_MAPS_SETUP.md)                                           |
 | `CRAWLER_ACCESS_SECRET`                    | Optional, 32+ random characters; encrypts saved Shopify crawler signatures                                                 |
 
-For Google, register your own OAuth application with these redirect URLs under your public address: `/api/gsc/oauth/callback` for Search Console and `/api/ga4/oauth/callback` for Analytics. See [`SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md`](./SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md). Signing in with Google is not offered; accounts use email and password.
+For Google, register your own OAuth application with these redirect URLs under your public address: `/api/gsc/oauth/callback` for Search Console and `/api/ga4/oauth/callback` for Analytics. See [Search Console](SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md) and [Analytics](SELF_HOSTING_GOOGLE_ANALYTICS.md). Signing in with Google is not offered; accounts use email and password.
 
 MCP clients connect to `/mcp` and sign in with your OpenSEO account, or use an API key from Settings. Clients that register with a metadata URL (CIMD) are not supported; use dynamic client registration or an API key.
 
@@ -94,7 +101,7 @@ Only Nginx is published, and only on the host's loopback address; storage, the c
 
 ## Updates
 
-Make a backup, then pull the new image and restart:
+For published images, make a backup, update your checkout to the intended release, then pull the new image and restart:
 
 ```sh
 node scripts/celld/backup.mjs backup ./backups/before-update
@@ -133,6 +140,8 @@ Restore refuses a non-empty volume and verifies the checksums. To test a restore
 The `config` volume holds the secrets generated at the first start. Keep it in your backups; nothing secret is built into the image.
 
 ## Move from the old Docker image
+
+This inherited upstream migration procedure has not been validated for this fork’s first release. Back up the original installation before attempting it.
 
 The older image (`ghcr.io/every-app/open-seo`) keeps its data in a volume named `open_seo_data`, in a format this setup cannot read directly. A one-time `migrate` service copies it over. It carries projects, saved keywords, rank trackers and their history, audits and reports. It leaves behind chat history, Google connections, sessions, API keys, MCP connections, provider caches and work that is still running.
 

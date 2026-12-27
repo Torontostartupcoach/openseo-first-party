@@ -4,25 +4,9 @@ OpenSEO First Party supports a self-hosted workflow using your own Search Consol
 
 ## Run locally
 
-Follow [standalone Docker installation](SELF_HOSTING_DOCKER.md) and build the image from this fork. From the repository root:
+Follow the [Docker quickstart](SELF_HOSTING_DOCKER.md) to build the fork from source or use its published image when available. Create your administrator account and first project. Use the default password authentication, and keep all paid provider credentials blank for the first-party workflow.
 
-```sh
-cp deploy/standalone/.env.example deploy/standalone/.env
-# Edit that file and set unique storage credentials and the intended URL.
-export COMPOSE_FILE=deploy/standalone/compose.yaml:deploy/standalone/compose.build.yaml
-docker compose --env-file deploy/standalone/.env -p openseo-first-party up -d --build
-```
-
-For a faster local rebuild when the upstream runtime image is already cached, use the pinned prebuilt-runtime Dockerfile after compiling this checkout:
-
-```sh
-pnpm build:standalone
-docker build -f deploy/standalone/Dockerfile.prebuilt -t openseo-first-party:local-alpha .
-```
-
-Set `OPENSEO_IMAGE=openseo-first-party:local-alpha` in the standalone `.env` and use the base Compose file to recreate the services. This packages the fork's complete compiled app, including its database migrations, on the pinned upstream runtime.
-
-Use a separate `PORT`, matching `BETTER_AUTH_URL`, and Compose project name if another installation is running. Blank DataForSEO and treg credentials allow the first-party workflow. Keep the default password authentication for installations accessible to others. Use the existing [backup instructions](SELF_HOSTING_DOCKER.md#backup-and-restore) before upgrading.
+Connect [Search Console](SELF_HOSTING_GOOGLE_SEARCH_CONSOLE.md) and [Analytics 4](SELF_HOSTING_GOOGLE_ANALYTICS.md) using your own Google OAuth client credentials. Both guides describe the required callback URLs. Use the matching port and base URL if you changed the defaults.
 
 ## Import research
 
@@ -50,7 +34,15 @@ A missing position is an unobserved value. Search Console may omit queries, and 
 
 ## Audit pages
 
-Basic HTML audits work without paid service credentials. To enable PageSpeed Insights Lighthouse checks, create a Google Cloud API key for PageSpeed Insights and set `PAGESPEED_INSIGHTS_API_KEY` in your standalone `.env`. Recreate the initialization service using the existing Docker guide. The fork uses the Google API when this key is configured and keeps its results under their own source name. Google API usage is quota-limited; the application never falls back to DataForSEO if PageSpeed returns an error. Lighthouse samples up to ten successfully crawled HTML pages and tests each in mobile and desktop mode. Other documents, such as PDFs, remain in the crawl but do not use a Lighthouse check.
+Basic HTML audits work without paid service credentials. To enable Lighthouse checks:
+
+1. In Google Cloud Console, select your project and enable the PageSpeed Insights API.
+2. Create an API key under APIs & Services → Credentials. Restrict it to the PageSpeed Insights API.
+3. Set `PAGESPEED_INSIGHTS_API_KEY` in `deploy/standalone/.env`.
+4. Run `docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d --force-recreate init web crawl-gateway`.
+5. Open Site Audit and select Lighthouse when starting or scheduling an audit.
+
+Open **Site Audit → Configure schedule** to enable a weekly audit. Choose the day, time, crawl limit and optional Lighthouse checks. The fork uses the Google API when this key is configured and keeps its results under their own source name. Google API usage is quota-limited; the application never falls back to DataForSEO if PageSpeed returns an error. Lighthouse samples up to ten successfully crawled HTML pages and tests each in mobile and desktop mode. Other documents, such as PDFs, remain in the crawl but do not use a Lighthouse check.
 
 ## Weekly SEO reports
 
@@ -63,9 +55,9 @@ A host-side delivery companion can email the complete saved weekly report using 
 From the project checkout, with Go and gog installed and the local OpenSEO stack running:
 
 ```sh
-scripts/weekly-report-mailer/install-macos.sh PROJECT_ID "Project name" GOG_ACCOUNT RECIPIENT http://localhost:3002
+scripts/weekly-report-mailer/install-macos.sh PROJECT_ID "Project name" GOG_ACCOUNT RECIPIENT http://localhost:3001 /absolute/path/to/api-key
 ```
 
-Replace the project ID, label, email addresses and loopback base URL with your own setup. The installer builds the local mailer and registers a per-project macOS LaunchAgent. It checks every five minutes for the saved report named for the current UTC Sunday, sends the complete report as the HTML body and a self-contained HTML attachment, and checks both a private local receipt and existing Gmail Sent messages before delivering. It retries on a later check if the scheduled report is not available yet. It also catches up within the report's week if the computer was asleep. The Mac must have a logged-in session with access to gog and the OpenSEO stack.
+Replace the project ID, label, email addresses and loopback base URL with your own setup. For password authentication, create an MCP API key in Settings, save it in an owner-only file (mode 0600), and pass its absolute path as the last argument. Omit the key file for a private local-no-auth installation. The installer builds the local mailer and registers a per-project macOS LaunchAgent. It checks every five minutes for the saved report named for the current UTC Sunday, sends the complete report as the HTML body and a self-contained HTML attachment, and checks both a private local receipt and existing Gmail Sent messages before delivering. It retries on a later check if the scheduled report is not available yet. It also catches up within the report's week if the computer was asleep. The Mac must have a logged-in session with access to gog and the OpenSEO stack.
 
 The local delivery state, generated configuration and logs are stored under ignored `deploy/standalone/.weekly-email/`. To verify the delivery job, run `launchctl print gui/$(id -u)/ai.openseo.weekly-seo-email.PROJECT_ID`. The initial check runs immediately and the remaining checks are harmless when that week's report was already sent. Use `launchctl bootout gui/$(id -u)/ai.openseo.weekly-seo-email.PROJECT_ID` to stop the agent for the current login session. To persistently uninstall it, remove its corresponding plist from your user's LaunchAgents directory after stopping it. Leave the receipts in place if reinstalling so already sent reports stay deduplicated.

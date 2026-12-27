@@ -22,6 +22,7 @@ import (
 
 type config struct {
 	base, project, label, account, recipient, gog, stateDir string
+	apiKey                                                  string
 	dryRun                                                  bool
 }
 
@@ -119,7 +120,7 @@ type rpcResult struct {
 	} `json:"result"`
 }
 
-func callMCP(ctx context.Context, client *http.Client, base, name string, args map[string]any, result any) error {
+func callMCP(ctx context.Context, client *http.Client, base, apiKey, name string, args map[string]any, result any) error {
 	body, err := json.Marshal(map[string]any{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": map[string]any{"name": name, "arguments": args}})
 	if err != nil {
 		return err
@@ -129,6 +130,9 @@ func callMCP(ctx context.Context, client *http.Client, base, name string, args m
 		return err
 	}
 	req.Header.Set("Content-Type", "application/json")
+	if apiKey != "" {
+		req.Header.Set("Authorization", "Bearer "+apiKey)
+	}
 	req.Header.Set("Accept", "application/json, text/event-stream")
 	resp, err := client.Do(req)
 	if err != nil {
@@ -160,7 +164,7 @@ func findReport(ctx context.Context, client *http.Client, c config, date string)
 	var list struct {
 		Reports []report `json:"reports"`
 	}
-	if err := callMCP(ctx, client, c.base, "list_reports", map[string]any{"projectId": c.project, "limit": 50}, &list); err != nil {
+	if err := callMCP(ctx, client, c.base, c.apiKey, "list_reports", map[string]any{"projectId": c.project, "limit": 50}, &list); err != nil {
 		return report{}, err
 	}
 	title := "Weekly SEO report — " + date
@@ -171,7 +175,7 @@ func findReport(ctx context.Context, client *http.Client, c config, date string)
 		var full struct {
 			Report report `json:"report"`
 		}
-		if err := callMCP(ctx, client, c.base, "get_report", map[string]any{"projectId": c.project, "reportId": item.ID, "includeHtml": true}, &full); err != nil {
+		if err := callMCP(ctx, client, c.base, c.apiKey, "get_report", map[string]any{"projectId": c.project, "reportId": item.ID, "includeHtml": true}, &full); err != nil {
 			return report{}, err
 		}
 		r := full.Report
@@ -274,6 +278,8 @@ func deliver(ctx context.Context, c config, client *http.Client, mail mailClient
 
 func main() {
 	var c config
+	var apiKeyFile string
+	flag.StringVar(&apiKeyFile, "api-key-file", "", "Owner-only file containing the OpenSEO MCP API key")
 	flag.StringVar(&c.base, "base", "http://localhost:3002", "OpenSEO's local base URL")
 	flag.StringVar(&c.project, "project", "", "OpenSEO project ID")
 	flag.StringVar(&c.label, "label", "", "Project label for the email subject")
@@ -288,6 +294,19 @@ func main() {
 	if err != nil || parsed.Scheme != "http" || (parsed.Hostname() != "localhost" && parsed.Hostname() != "127.0.0.1" && parsed.Hostname() != "::1") || parsed.User != nil || parsed.Path != "" || parsed.RawQuery != "" || parsed.Fragment != "" || c.project == "" || c.label == "" || c.account == "" || c.recipient == "" || c.stateDir == "" {
 		fmt.Fprintln(os.Stderr, "A loopback HTTP base and project, label, account, recipient and state-dir are required")
 		os.Exit(2)
+	}
+	if apiKeyFile != "" {
+		info, err := os.Stat(apiKeyFile)
+		if err != nil || !info.Mode().IsRegular() || info.Mode().Perm()&0077 != 0 {
+			fmt.Fprintln(os.Stderr, "API key file must be a readable regular file with owner-only permissions")
+			os.Exit(2)
+		}
+		key, err := os.ReadFile(apiKeyFile)
+		if err != nil || strings.TrimSpace(string(key)) == "" {
+			fmt.Fprintln(os.Stderr, "Could not read API key")
+			os.Exit(2)
+		}
+		c.apiKey = strings.TrimSpace(string(key))
 	}
 	ctx, cancel := context.WithTimeout(context.Background(), 90*time.Second)
 	defer cancel()

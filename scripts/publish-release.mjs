@@ -15,6 +15,7 @@ const { values } = parseArgs({
   args: normalizedArgv,
   options: {
     "dry-run": { type: "boolean", default: false },
+    draft: { type: "boolean", default: false },
   },
   allowPositionals: false,
 });
@@ -44,12 +45,14 @@ const args = [
   "create",
   tag,
   "--repo",
-  "every-app/open-seo",
+  "Torontostartupcoach/openseo-first-party",
   "--title",
-  tag,
+  `OpenSEO First Party ${tag}`,
   "--notes-file",
   notesFile,
 ];
+
+if (values.draft) args.push("--draft");
 
 if (values["dry-run"]) {
   process.stdout.write(`gh ${args.join(" ")}\n`);
