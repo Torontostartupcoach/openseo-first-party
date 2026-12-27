@@ -185,6 +185,7 @@ async function getPagesForAudit(auditId: string) {
       url: auditPages.url,
       statusCode: auditPages.statusCode,
       fetchClass: auditPages.fetchClass,
+      isHtml: auditPages.isHtml,
       redirectUrl: auditPages.redirectUrl,
       title: auditPages.title,
       metaDescription: auditPages.metaDescription,

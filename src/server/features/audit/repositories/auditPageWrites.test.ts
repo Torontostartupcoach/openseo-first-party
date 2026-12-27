@@ -81,20 +81,27 @@ it("saves a retried or repeated page once, with its last values, within D1's par
   );
   await insertCrawledBatch(
     "audit",
-    [...ids.map((id) => page(id, "retry")), page("a", "last")],
+    [
+      ...ids.map((id) => page(id, "retry")),
+      { ...page("a", "last"), isHtml: false },
+    ],
     [],
   );
 
   expect(Math.max(...statementSizes)).toBeLessThanOrEqual(100);
   expect(
     await testDb
-      .select({ id: auditPages.id, title: auditPages.title })
+      .select({
+        id: auditPages.id,
+        title: auditPages.title,
+        isHtml: auditPages.isHtml,
+      })
       .from(auditPages)
       .orderBy(auditPages.id),
   ).toEqual([
-    { id: "a", title: "last" },
-    { id: "b", title: "retry" },
-    { id: "c", title: "retry" },
-    { id: "d", title: "retry" },
+    { id: "a", title: "last", isHtml: false },
+    { id: "b", title: "retry", isHtml: true },
+    { id: "c", title: "retry", isHtml: true },
+    { id: "d", title: "retry", isHtml: true },
   ]);
 });

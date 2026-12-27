@@ -1,0 +1,1 @@
+ALTER TABLE `audit_pages` ADD `is_html` integer;

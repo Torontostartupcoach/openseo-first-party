@@ -52,6 +52,7 @@ export async function insertCrawledBatch(
       h6Count: page.h6Count,
       wordCount: page.wordCount,
       contentHash: page.contentHash,
+      isHtml: page.isHtml,
       imagesTotal: page.imagesTotal,
       imagesMissingAlt: page.imagesMissingAlt,
       internalLinkCount: page.links.filter((l) => l.isInternal).length,

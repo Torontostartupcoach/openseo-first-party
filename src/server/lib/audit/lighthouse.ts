@@ -12,6 +12,7 @@ interface LighthouseSamplePage {
   url: string;
   statusCode: number;
   fetchClass: PageFetchClass;
+  isHtml: boolean | null;
 }
 
 function canonicalUrlKeyWithoutTrailingSlash(url: string): string {
@@ -167,10 +168,14 @@ export function selectLighthouseSample(
 ): string[] {
   if (strategy === "none") return [];
 
-  // Only consider pages that loaded successfully. A bot challenge can answer
-  // 200, and a paid Lighthouse check of it measures the challenge.
+  // Only consider successful HTML pages. Challenges and non-HTML documents
+  // are inappropriate Lighthouse targets. Legacy rows have no HTML flag.
   const validPages = pages.filter(
-    (p) => p.statusCode >= 200 && p.statusCode < 300 && p.fetchClass === "ok",
+    (p) =>
+      p.statusCode >= 200 &&
+      p.statusCode < 300 &&
+      p.fetchClass === "ok" &&
+      p.isHtml !== false,
   );
 
   // strategy === "auto": homepage + 1 per URL pattern, capped at 10

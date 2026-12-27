@@ -167,6 +167,8 @@ export const auditPages = pgTable(
     // null depth = not reached via links (e.g. sitemap-seeded)
     crawlDepth: integer("crawl_depth"),
     inSitemap: boolean("in_sitemap").notNull().default(false),
+    // Null for audits created before HTML detection was persisted.
+    isHtml: boolean("is_html"),
     // SHA-256 of the visible body text, for duplicate-content grouping
     contentHash: text("content_hash"),
     fetchClass: text("fetch_class", { enum: PAGE_FETCH_CLASSES })

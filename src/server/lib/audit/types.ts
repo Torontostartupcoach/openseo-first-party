@@ -152,7 +152,7 @@ export interface CrawledPageResult {
   /**
    * True when an HTML document was fetched and analyzed. Gates the content
    * checks in page reporters (an empty-shell HTML page must still be
-   * checked; a PDF must not). Transient — not persisted.
+   * checked; a PDF must not). Persisted for Lighthouse sampling.
    */
   isHtml: boolean;
   /** App shell, rendered or not; transient signal for the per-page issue reporter. */

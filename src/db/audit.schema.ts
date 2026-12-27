@@ -168,6 +168,8 @@ export const auditPages = sqliteTable(
     inSitemap: integer("in_sitemap", { mode: "boolean" })
       .notNull()
       .default(false),
+    // Null for audits created before HTML detection was persisted.
+    isHtml: integer("is_html", { mode: "boolean" }),
     // SHA-256 of the visible body text, for duplicate-content grouping
     contentHash: text("content_hash"),
     fetchClass: text("fetch_class", { enum: PAGE_FETCH_CLASSES })

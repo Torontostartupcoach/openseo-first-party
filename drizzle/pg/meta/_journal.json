@@ -533,6 +533,13 @@
       "when": 1798380743001,
       "tag": "0075_gsc_daily_keyword_sync",
       "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1798382673744,
+      "tag": "0076_persist_audit_html_detection",
+      "breakpoints": true
     }
   ]
 }

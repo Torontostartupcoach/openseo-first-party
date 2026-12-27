@@ -21,6 +21,7 @@ const okPage = (url: string) => ({
   url,
   statusCode: 200,
   fetchClass: "ok" as const,
+  isHtml: true,
 });
 
 describe("selectLighthouseSample", () => {
@@ -35,6 +36,25 @@ describe("selectLighthouseSample", () => {
     );
 
     expect(selected).toEqual(["https://example.com/about"]);
+  });
+
+  it("skips successful non-HTML documents while allowing legacy and empty HTML pages", () => {
+    const selected = selectLighthouseSample(
+      [
+        okPage("https://example.com/"),
+        { ...okPage("https://example.com/prospectus.pdf"), isHtml: false },
+        okPage("https://example.com/empty-shell"),
+        { ...okPage("https://example.com/legacy"), isHtml: null },
+      ],
+      "https://example.com/",
+      "auto",
+    );
+
+    expect(selected).toEqual([
+      "https://example.com/",
+      "https://example.com/empty-shell",
+      "https://example.com/legacy",
+    ]);
   });
 
   it("includes a start page reached through a trailing-slash redirect", () => {
