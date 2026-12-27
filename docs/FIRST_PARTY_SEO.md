@@ -55,3 +55,17 @@ Basic HTML audits work without paid service credentials. To enable PageSpeed Ins
 ## Weekly SEO reports
 
 Open **Reports → Weekly SEO report** and enable the schedule. The first-party report is saved privately in the project's existing report history each Sunday at 16:00 UTC. Choose **Generate this week's report** to create a baseline immediately or refresh that week's saved report. It compares the latest finalized seven-day Search Console window and prior seven days, the project's saved keywords in its configured country, GA4 organic search metrics and session totals by acquisition channel, and completed site audits in adjacent weekly windows. Missing observations and missing prior audits are marked unavailable. The application must be running for scheduled generation, and a missed week catches up on the next available run. No email service, AI provider, or DataForSEO is required.
+
+### Local Gmail delivery on macOS
+
+A host-side delivery companion can email the complete saved weekly report using an already authorized [gog](https://github.com/steipete/gogcli) Gmail account. This does not change the report's private sharing status or require a new Google OAuth grant in OpenSEO. Enable the weekly report in the project first.
+
+From the project checkout, with Go and gog installed and the local OpenSEO stack running:
+
+```sh
+scripts/weekly-report-mailer/install-macos.sh PROJECT_ID "Project name" GOG_ACCOUNT RECIPIENT http://localhost:3002
+```
+
+Replace the project ID, label, email addresses and loopback base URL with your own setup. The installer builds the local mailer and registers a per-project macOS LaunchAgent. It checks every five minutes for the saved report named for the current UTC Sunday, sends the complete report as the HTML body and a self-contained HTML attachment, and checks both a private local receipt and existing Gmail Sent messages before delivering. It retries on a later check if the scheduled report is not available yet. It also catches up within the report's week if the computer was asleep. The Mac must have a logged-in session with access to gog and the OpenSEO stack.
+
+The local delivery state, generated configuration and logs are stored under ignored `deploy/standalone/.weekly-email/`. To verify the delivery job, run `launchctl print gui/$(id -u)/ai.openseo.weekly-seo-email.PROJECT_ID`. The initial check runs immediately and the remaining checks are harmless when that week's report was already sent. Use `launchctl bootout gui/$(id -u)/ai.openseo.weekly-seo-email.PROJECT_ID` to stop the agent for the current login session. To persistently uninstall it, remove its corresponding plist from your user's LaunchAgents directory after stopping it. Leave the receipts in place if reinstalling so already sent reports stay deduplicated.
