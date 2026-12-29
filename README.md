@@ -39,7 +39,7 @@ The [public Docker image](https://github.com/Torontostartupcoach/openseo-first-p
 5. Configure [PageSpeed Insights and scheduled audits](docs/FIRST_PARTY_SEO.md#audit-pages).
 6. Enable **Weekly SEO report** under **Reports**.
 
-See the [first-party SEO guide](docs/FIRST_PARTY_SEO.md) for the full workflow and optional email delivery instructions.
+See the [first-party SEO guide](docs/FIRST_PARTY_SEO.md) for the full workflow and optional email delivery instructions. The [agent guide](docs/FIRST_PARTY_AGENTS.md) covers the twelve first-party workflows, self-hosted MCP plugin and model setup.
 
 ## Development and contributions
 

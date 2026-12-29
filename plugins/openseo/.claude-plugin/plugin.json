@@ -1,16 +1,15 @@
 {
-  "name": "openseo",
-  "displayName": "OpenSEO",
-  "version": "1.0.41",
-  "description": "Research keywords and competitors, audit sites, track rankings and AI visibility, and use connected Search Console data from your AI assistant.",
+  "name": "openseo-first-party",
+  "displayName": "OpenSEO First Party",
+  "version": "1.0.42",
+  "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits.",
   "author": {
-    "name": "OpenSEO",
-    "url": "https://openseo.so"
+    "name": "OpenSEO First Party",
+    "url": "https://github.com/Torontostartupcoach/openseo-first-party"
   },
-  "homepage": "https://openseo.so",
-  "privacyPolicyUrl": "https://openseo.so/privacy",
+  "homepage": "https://github.com/Torontostartupcoach/openseo-first-party",
   "icon": "./assets/icon.png",
-  "repository": "https://github.com/every-app/open-seo",
+  "repository": "https://github.com/Torontostartupcoach/openseo-first-party",
   "license": "MIT",
   "keywords": [
     "seo",

@@ -1,57 +1,19 @@
-# OpenSEO for Grok Bot and Cursor
+# OpenSEO First Party Agent Plugin
 
-SEO made simple.
-
-OpenSEO gives your agent real SEO data and guided workflows, so its advice is grounded in your website instead of generic recommendations.
-
-## What you can do
-
-- Find and evaluate keywords
-- Research competitors and content gaps
-- Audit a website and prioritize fixes
-- Analyze backlinks and find link prospects
-- Track organic and Google Maps rankings
-- Work with Google Search Console and Analytics data
-- Research AI prompts and track brand mentions, citations, and competitors
-
-The plugin includes twelve skills that guide your agent through complete SEO workflows, plus the hosted OpenSEO MCP server for live data and project management.
+Twelve SEO workflows for a self-hosted OpenSEO First Party instance. Use your own Search Console and GA4 properties, imported Google Keyword Planner exports, and native site audits. DataForSEO is optional.
 
 ## Connect
 
-Install OpenSEO from the Grok Bot or Cursor marketplace. The first time your agent uses an OpenSEO tool, follow the OAuth prompt to sign in and approve the connection. There is no API key to configure.
+Install the local plugin from this directory in a compatible agent client. The bundled MCP configuration targets the current Flowgrammers installation at `http://localhost:3002/mcp`. For the default Docker installation use `http://localhost:3001/mcp`; for a remote installation use its HTTPS MCP endpoint. Set the address in the client configuration before connecting. Use OAuth or an MCP API key created in the installation's Settings, with the client's secure credential storage. Never put credentials into this repository or the plugin manifest.
 
-To check the connection without using credits, ask: "Use OpenSEO to check my connection and list my projects."
-
-You need an OpenSEO account. The plugin package is free and open source. Hosted OpenSEO plans and usage credits are described at [openseo.so/pricing](https://openseo.so/pricing), and OpenSEO can also be [self-hosted](https://github.com/every-app/open-seo#self-hosting).
+Existing agents already connected to the fork should retain their MCP connection and projects, and install or update the twelve skills. Avoid adding a second connection to the same instance. To confirm access ask the agent to call `whoami`, `list_projects` and `get_project_context` for the intended project.
 
 ## Try it
 
-- "Research keywords for my website and shortlist the best opportunities."
-- "Audit my website and tell me what to fix first."
-- "What does competitor.com rank for that I don't?"
-- "Which pages are close to ranking in Google Search Console?"
-- "Track my rankings for these keywords and summarize what changed."
-- "Help me choose prompts to track in AI answers, and show the cost first."
+- Find opportunities in the last finalized 28 days of Search Console.
+- Cluster the saved Keyword Planner terms by page and search intent.
+- Review the latest site audit and suggest three fixes.
+- Compare the latest weekly report to the previous week.
+- Create a repeatable AI-answer sampling plan.
 
-## Included skills
-
-- AI prompt research
-- AI visibility audit
-- Competitive landscape
-- Competitor analysis
-- Keyword clustering
-- Keyword research
-- Link prospecting
-- Local SEO
-- SEO audit
-- SEO coach
-- SEO project setup
-- SEO report
-
-## Links
-
-- [OpenSEO](https://openseo.so)
-- [MCP documentation](https://openseo.so/docs/mcp)
-- [Privacy policy](https://openseo.so/privacy)
-- [Terms](https://openseo.so/terms-and-conditions)
-- [Support](https://openseo.so/support)
+The agent uses its own model. The built-in OpenSEO agent additionally requires an OpenRouter-compatible model connection on the server. Only use configured and authorized data sources. The twelve workflow files are under `skills/`.

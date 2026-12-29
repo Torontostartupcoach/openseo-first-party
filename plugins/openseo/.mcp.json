@@ -2,7 +2,7 @@
   "mcpServers": {
     "openseo": {
       "type": "http",
-      "url": "https://app.openseo.so/mcp"
+      "url": "http://localhost:3002/mcp"
     }
   }
 }

@@ -102,7 +102,7 @@ export const saveKeywordsTool = {
     );
     const trackingText =
       trackers.length === 0
-        ? " If the user wants their rankings tracked, create_rank_tracker sets up a tracker."
+        ? " Use the connected Search Console property and configure_daily_keyword_sync to track observed average positions. If an optional live SERP provider is configured, create_rank_tracker is another available method."
         : " If the user wants their rankings tracked, add_rank_tracking_keywords adds them to a tracker.";
 
     const savedPath = `/p/${args.projectId}/saved`;

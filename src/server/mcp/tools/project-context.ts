@@ -1,3 +1,4 @@
+import { getToolAvailability } from "@/server/mcp/first-party-access";
 import { z } from "zod";
 import { Ga4Service } from "@/server/features/ga4/services/Ga4Service";
 import { GscService } from "@/server/features/gsc/services/GscService";
@@ -58,16 +59,18 @@ export const getProjectContextTool = {
   },
   handler: withMcpProjectAuth(
     async (args: z.infer<z.ZodObject<typeof getInputSchema>>, context) => {
-      const [projectContext, gsc, ga4, reports] = await Promise.all([
-        ProjectContextService.getProjectContext(args.projectId),
-        GscService.getConnection(args.projectId),
-        Ga4Service.getConnection(args.projectId),
-        ReportService.listReports({
-          projectId: args.projectId,
-          limit: RECENT_REPORTS,
-          offset: 0,
-        }),
-      ]);
+      const [projectContext, gsc, ga4, reports, availability] =
+        await Promise.all([
+          ProjectContextService.getProjectContext(args.projectId),
+          GscService.getConnection(args.projectId),
+          Ga4Service.getConnection(args.projectId),
+          ReportService.listReports({
+            projectId: args.projectId,
+            limit: RECENT_REPORTS,
+            offset: 0,
+          }),
+          getToolAvailability(),
+        ]);
       const recentReports = reports.reports.map((report) => ({
         id: report.id,
         title: report.title,
@@ -82,6 +85,12 @@ export const getProjectContextTool = {
       const runStatus = [
         "# Run status",
         "",
+        availability.firstParty
+          ? "First-party data mode: use saved Keyword Planner imports, connected Google properties and native audit evidence. Live DataForSEO research is unavailable."
+          : "Optional DataForSEO provider is configured.",
+        availability.lighthouse
+          ? "Lighthouse: available."
+          : "Lighthouse: unavailable. Basic HTML audits remain available.",
         gsc
           ? `Google Search Console: connected (${gsc.siteUrl}).`
           : `Google Search Console: not connected, so skip its tools. The user can connect it at ${gscConnectUrl}`,
@@ -110,6 +119,7 @@ export const getProjectContextTool = {
         ),
         structuredContent: {
           ...projectContext,
+          dataSources: availability,
           connections: {
             searchConsole: gsc
               ? { connected: true, siteUrl: gsc.siteUrl }

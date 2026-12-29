@@ -1,17 +1,18 @@
 {
-  "name": "openseo",
+  "name": "openseo-first-party",
   "owner": {
-    "name": "Every App, Inc",
-    "email": "support@openseo.so"
+    "name": "OpenSEO First Party",
+    "url": "https://github.com/Torontostartupcoach/openseo-first-party"
   },
   "metadata": {
     "description": "OpenSEO's official plugin marketplace for Grok Bot and Cursor."
   },
   "plugins": [
     {
-      "name": "openseo",
+      "name": "openseo-first-party",
       "source": "plugins/openseo",
-      "description": "SEO made simple. Research keywords and competitors, audit sites, track rankings, and use Search Console data from your agent."
+      "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits."
     }
-  ]
+  ],
+  "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits."
 }

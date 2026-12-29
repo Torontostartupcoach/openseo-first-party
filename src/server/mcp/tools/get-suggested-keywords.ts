@@ -32,7 +32,7 @@ export const getSuggestedKeywordsTool = {
   config: {
     title: "Get suggested keywords",
     description:
-      "Suggest up to 10 short seed keywords to research next: Search Console searches where the site's best page ranks 4–6 (close to the top 3) or 11–20 (close to page 1), then the project's saved topics. Use it when the user asks what to research or where to start. Search Console suggestions need a connected property. Uses no credits. Pass the suggestions to research_keywords as seeds.",
+      "Suggest up to 10 short seed keywords to research next: Search Console searches where the site's best page ranks 4–6 (close to the top 3) or 11–20 (close to page 1), then the project's saved topics. Use it when the user asks what to research or where to start. Search Console suggestions need a connected property. Uses no credits. Use these as candidate seeds for a Keyword Planner export or compare with saved keywords. If an optional live research provider is configured, research_keywords can expand them.",
     inputSchema,
     outputSchema: z.looseObject({
       suggestions: z.array(
@@ -58,14 +58,14 @@ export const getSuggestedKeywordsTool = {
 
       let text: string;
       if (suggestions.length > 0) {
-        text = `${suggestions.length} suggested seed keywords. Pass up to 5 to research_keywords as seeds.${canGenerate ? ` ${researchWebsiteHint("project's website")}` : ""}`;
+        text = `${suggestions.length} suggested seed keywords. Compare these candidates with saved keywords or use them as seeds for a Keyword Planner export.${canGenerate ? ` ${researchWebsiteHint("project's website")}` : ""}`;
       } else if (!hasWebsite) {
         text = `No suggested keywords: the project has no website yet. ${researchWebsiteHint("business's website")}`;
       } else if (canGenerate) {
         text = `No suggested keywords yet: the project has no saved topics. ${researchWebsiteHint("project's website")}`;
       } else {
         text =
-          "No suggested keywords: none of the project's saved topics is three words or fewer. research_keywords on the business's main products or services finds keywords to target.";
+          "No suggested keywords: none of the project's saved topics is three words or fewer. Use the business's main products or services as candidate seeds for Keyword Planner.";
       }
       if (hasWebsite && !searchConsoleConnected) {
         const connectUrl = buildConnectGscUrl(context.baseUrl, args.projectId);

@@ -82,7 +82,7 @@ export const listSavedKeywordsTool = {
   config: {
     title: "List saved keywords",
     description:
-      "List the keywords saved to a project, with cached search volume, difficulty, CPC, and tags when available. Filter by tag when the user asks for a saved segment; multiple tags match any of them. Uses no credits. To delete rows, pass their saved-keyword IDs to remove_saved_keywords; for fresh metrics, use get_keyword_metrics.",
+      "List the keywords saved to a project, with cached search volume, difficulty, CPC, and tags when available. Filter by tag when the user asks for a saved segment; multiple tags match any of them. Uses no credits. To delete rows, pass their saved-keyword IDs to remove_saved_keywords; for imported demand, read the Keyword Planner metadata or preview an original export using import_keyword_planner.",
     inputSchema,
     outputSchema: z.looseObject({
       rows: z.array(savedKeywordOutputSchema),

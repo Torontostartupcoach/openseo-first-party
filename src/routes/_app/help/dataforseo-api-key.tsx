@@ -37,11 +37,13 @@ function DataforseoApiKeyHelpPage() {
   );
   return (
     <SecretHelpPage
-      title="Set up your DataForSEO API key"
+      title="Optional DataForSEO connection"
       intro={
         <>
-          OpenSEO needs the <code>DATAFORSEO_API_KEY</code> secret before
-          keyword, domain, and SEO data workflows can run.
+          OpenSEO First Party works with imported Google Keyword Planner data,
+          Search Console, Analytics, and native site audits without a DataForSEO
+          key. Configure this optional provider only if you need live SERP,
+          domain, backlink, or provider-specific research.
         </>
       }
       everyAppIntro="OpenSEO's keyword, domain, backlink and rank data comes from DataForSEO. On Every App the gateway holds the key once, for every app."

@@ -91,7 +91,16 @@ describe("OpenSEO's tools on the Every App gateway", () => {
     expect(response.status).toBe(200);
     const catalog = await response.json<ToolsListResponseV1>();
     expect(catalog.warnings ?? []).toEqual([]);
-    expect(catalog.tools).toHaveLength(106);
+    expect(catalog.tools).toHaveLength(114);
+    expect(catalog.tools.map((tool) => tool.name)).toEqual(
+      expect.arrayContaining([
+        "import_keyword_planner",
+        "get_daily_keyword_history",
+        "get_site_audit_schedule",
+        "get_weekly_seo_schedule",
+        "read_public_site",
+      ]),
+    );
     expect(catalog.instructions?.length).toBeLessThanOrEqual(1024);
     for (const tool of catalog.tools) {
       expect(tool.description.length, tool.name).toBeLessThanOrEqual(2048);

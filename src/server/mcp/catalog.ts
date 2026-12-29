@@ -1,3 +1,14 @@
+import { isToolAvailable, type ToolAvailability } from "./first-party-access";
+import {
+  readPublicSiteTool,
+  importKeywordPlannerTool,
+  getDailyKeywordHistoryTool,
+  configureDailyKeywordSyncTool,
+  getWeeklySeoScheduleTool,
+  configureWeeklySeoReportTool,
+  getSiteAuditScheduleTool,
+  configureSiteAuditScheduleTool,
+} from "./tools/first-party-tools";
 import type {
   CallToolResult,
   ToolAnnotations,
@@ -182,11 +193,27 @@ export type OpenSeoToolDefinition<
 
 // MCP and Every App register the same tools in the same order.
 export function registerOpenSeoTools(
-  register: <Input extends ToolSchema, Output extends ToolSchema>(
+  registerTool: <Input extends ToolSchema, Output extends ToolSchema>(
     tool: OpenSeoToolDefinition<Input, Output>,
   ) => void,
-  { aliases = true } = {},
+  {
+    aliases = true,
+    availability,
+  }: { aliases?: boolean; availability?: ToolAvailability } = {},
 ) {
+  const register = <Input extends ToolSchema, Output extends ToolSchema>(
+    tool: OpenSeoToolDefinition<Input, Output>,
+  ) => {
+    if (isToolAvailable(tool.name, availability)) registerTool(tool);
+  };
+  register(readPublicSiteTool);
+  register(importKeywordPlannerTool);
+  register(getDailyKeywordHistoryTool);
+  register(configureDailyKeywordSyncTool);
+  register(getWeeklySeoScheduleTool);
+  register(configureWeeklySeoReportTool);
+  register(getSiteAuditScheduleTool);
+  register(configureSiteAuditScheduleTool);
   register(whoamiTool);
   register(listProjectsTool);
   register(createProjectTool);

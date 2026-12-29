@@ -290,7 +290,7 @@ function checkOptionalFeatures(env: EnvRecord, items: PreflightItem[]): void {
             name: "AI features",
             level: "info",
             message:
-              "OPENROUTER_API_KEY not set (optional). Website research and AI prompt suggestions are unavailable.",
+              "OPENROUTER_API_KEY not set (optional). The built-in SEO agent and AI-assisted suggestions need an OpenRouter-compatible model. External MCP agents can use their own models.",
           },
   );
 

@@ -1,15 +1,15 @@
 {
-  "name": "openseo",
+  "name": "openseo-first-party",
   "owner": {
-    "name": "OpenSEO",
-    "url": "https://openseo.so"
+    "name": "OpenSEO First Party",
+    "url": "https://github.com/Torontostartupcoach/openseo-first-party"
   },
-  "description": "OpenSEO's official Claude Code plugin marketplace.",
+  "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits.",
   "plugins": [
     {
-      "name": "openseo",
+      "name": "openseo-first-party",
       "source": "./plugins/openseo",
-      "description": "Without good data, your agent gives generic advice. Keyword research, competitor research, backlinks, and site audits. All for $10/month.",
+      "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits.",
       "category": "SEO"
     }
   ]

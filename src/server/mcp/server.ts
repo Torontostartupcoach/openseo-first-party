@@ -1,3 +1,4 @@
+import { isToolAvailable, type ToolAvailability } from "./first-party-access";
 import {
   McpServer,
   type StandardSchemaWithJSON,
@@ -119,6 +120,7 @@ function registerOpenSeoTool<
 export function createOpenSeoMcpServer(
   authProps: McpProps,
   supportsApps = false,
+  availability?: ToolAvailability,
 ) {
   const server = new McpServer(
     {
@@ -148,8 +150,9 @@ export function createOpenSeoMcpServer(
       // ChatGPT's directory review keeps serving the last approved
       // instructions until a change passes, and this is the approved text.
       // Edit it only alongside a planned review.
-      instructions:
-        "OpenSEO research tools use credits. Proceed with normal focused research, but ask the user for confirmation before planned batches over 2,000 credits. OpenSEO cannot purchase credits or charge cards. Explain unsupported purchase requests without promoting subscriptions, upgrades or credit purchases, or directing users to checkout.",
+      instructions: availability?.firstParty
+        ? "Use first-party Search Console, saved Keyword Planner imports, Google Analytics, and site audit evidence. Treat missing metrics as unavailable. Only modify schedules or project data on explicit request."
+        : "OpenSEO research tools use credits. Proceed with normal focused research, but ask the user for confirmation before planned batches over 2,000 credits. OpenSEO cannot purchase credits or charge cards. Explain unsupported purchase requests without promoting subscriptions, upgrades or credit purchases, or directing users to checkout.",
     },
   );
 
@@ -159,11 +162,12 @@ export function createOpenSeoMcpServer(
 
   if (supportsApps) {
     registerWidgetResource(server);
-    register(showSerpResultsTool);
+    if (isToolAvailable("show_serp_results", availability))
+      register(showSerpResultsTool);
     register(showSearchConsolePerformanceTool);
   }
 
-  registerOpenSeoTools(register);
+  registerOpenSeoTools(register, { availability });
 
   return server;
 }

@@ -28,7 +28,7 @@ describe("get_suggested_keywords", () => {
     });
   });
 
-  it("lists suggestions as research_keywords seeds", async () => {
+  it("lists suggestions as Keyword Planner seeds", async () => {
     getSuggestions.mockResolvedValue({
       suggestions: [
         {
@@ -45,7 +45,9 @@ describe("get_suggested_keywords", () => {
       makeToolContext(),
     );
 
-    expect(textContent(result)).toContain("to research_keywords as seeds");
+    expect(textContent(result)).toContain(
+      "as seeds for a Keyword Planner export",
+    );
     expect(textContent(result)).toContain("jeep lease");
     expect(result.structuredContent).toMatchObject({
       suggestions: [

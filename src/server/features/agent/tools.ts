@@ -1,3 +1,4 @@
+import type { ToolAvailability } from "@/server/mcp/first-party-access";
 import { tool, toolSearch, type ToolSet } from "ai";
 import { isPlainObject, omit } from "remeda";
 import { z } from "zod";
@@ -18,6 +19,10 @@ import { skills } from "./skills";
 
 // MCP also marks paid lookups as non-read-only because they spend credits.
 const projectWrites = new Set([
+  "import_keyword_planner",
+  "configure_daily_keyword_sync",
+  "configure_weekly_seo_report",
+  "configure_site_audit_schedule",
   "add_rank_tracking_keywords",
   "archive_rank_tracker",
   "complete_ai_research_setup",
@@ -109,6 +114,7 @@ export function createAgentTools(
   projectId: string,
   activity: Activity[],
   starter?: StarterSkill,
+  availability?: ToolAvailability,
 ) {
   const tools: ToolSet = {
     search_tools: toolSearch(),
@@ -293,7 +299,7 @@ export function createAgentTools(
         },
       });
     },
-    { aliases: false },
+    { aliases: false, availability },
   );
   return {
     tools,

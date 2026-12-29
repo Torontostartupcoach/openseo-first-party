@@ -1,3 +1,7 @@
+import {
+  getToolAvailability,
+  type ToolAvailability,
+} from "./first-party-access";
 import { canWorkInProjects } from "@/lib/org-permissions";
 import { createMcpHandler } from "agents/mcp/server";
 import {
@@ -84,6 +88,7 @@ async function handleLegacyJsonRequest(
   request: Request,
   props: McpProps,
   supportsApps: boolean,
+  availability: ToolAvailability,
 ) {
   if (request.method !== "POST") {
     return withMcpCors(
@@ -106,7 +111,7 @@ async function handleLegacyJsonRequest(
   // before the request completes. JSON mode silently drops server-to-client
   // requests (sampling/elicitation) and would hang the buffered response —
   // no OpenSEO tool issues them.
-  const server = createOpenSeoMcpServer(props, supportsApps);
+  const server = createOpenSeoMcpServer(props, supportsApps, availability);
   const transport = new WebStandardStreamableHTTPServerTransport({
     sessionIdGenerator: undefined,
     enableJsonResponse: true,
@@ -134,22 +139,23 @@ function createRequestHandler(
   supportsApps: boolean,
   allowedOriginHostnames?: string[],
 ) {
-  const modernHandler = createMcpHandler(
-    () => createOpenSeoMcpServer(props, supportsApps),
-    {
-      route: MCP_ROUTE,
-      allowedOriginHostnames,
-      legacy: "reject",
-      // MCP serving is strictly stateless: no notification is ever published,
-      // so refuse subscriptions/listen outright (in-band -32603 before the
-      // ack). The SSE streams it would otherwise hold open pin isolates for
-      // hours and turn every isolate death into a burst of exceededMemory
-      // request outcomes (EVE-95).
-      maxSubscriptions: 0,
-    },
-  );
-
   return async (request: Request, env: unknown, ctx: ExecutionContext) => {
+    const availability = await getToolAvailability();
+    const modernHandler = createMcpHandler(
+      () => createOpenSeoMcpServer(props, supportsApps, availability),
+      {
+        route: MCP_ROUTE,
+        allowedOriginHostnames,
+        legacy: "reject",
+        // MCP serving is strictly stateless: no notification is ever published,
+        // so refuse subscriptions/listen outright (in-band -32603 before the
+        // ack). The SSE streams it would otherwise hold open pin isolates for
+        // hours and turn every isolate death into a burst of exceededMemory
+        // request outcomes (EVE-95).
+        maxSubscriptions: 0,
+      },
+    );
+
     if (request.method === "OPTIONS") {
       return new Response(null, { headers: MCP_CORS_HEADERS });
     }
@@ -161,7 +167,10 @@ function createRequestHandler(
     }
 
     const rejection = validateLegacyRequest(request, allowedOriginHostnames);
-    return rejection ?? handleLegacyJsonRequest(request, props, supportsApps);
+    return (
+      rejection ??
+      handleLegacyJsonRequest(request, props, supportsApps, availability)
+    );
   };
 }
 

@@ -21,6 +21,12 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 
+const owner = process.env.OPENSEO_CLAWHUB_OWNER;
+if (!owner)
+  throw new Error(
+    "Set OPENSEO_CLAWHUB_OWNER to the fork maintainer’s ClawHub owner before publishing. For a local archive use scripts/package-first-party-plugin.py --openclaw.",
+  );
+
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
 const pluginDir = join(repoRoot, "plugins/openseo");
 const openclawDir = join(repoRoot, "plugins/openclaw");
@@ -43,7 +49,7 @@ try {
   const { version } = updateJson(
     join(stageDir, ".claude-plugin/plugin.json"),
     (manifest) => {
-      manifest.name = "OpenSEO";
+      manifest.name = "OpenSEO First Party";
     },
   );
 
@@ -58,11 +64,11 @@ try {
       "--family",
       "bundle-plugin",
       "--owner",
-      "everyapp",
+      owner,
       "--name",
-      "@everyapp/openseo",
+      `@${owner}/openseo-first-party`,
       "--display-name",
-      "OpenSEO",
+      "OpenSEO First Party",
       "--version",
       version,
       ...process.argv.slice(2),

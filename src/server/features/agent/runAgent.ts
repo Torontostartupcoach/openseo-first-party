@@ -1,3 +1,4 @@
+import { getToolAvailability } from "@/server/mcp/first-party-access";
 import { canWorkInProjects } from "@/lib/org-permissions";
 import {
   wrapLanguageModel,
@@ -107,12 +108,13 @@ export async function runAgent({
   const { model, exhausted } = await turnModel();
   metrics.model = model.modelId;
   const { project, projectId } = user;
+  const availability = await getToolAvailability();
   const { tools, actions, workflow } = createAgentTools(
     projectId,
     turn.activity,
     skill,
+    availability,
   );
-  const baseUrl = new URL(request.url).origin;
   const authorize = async (): Promise<ToolContext> => {
     signal.throwIfAborted();
     await requireAgent(user);
@@ -135,7 +137,7 @@ export async function runAgent({
         role,
         organizationId,
         scopes: [],
-        baseUrl,
+        baseUrl: new URL(request.url).origin,
         clientId: null,
         clientLabel: "OpenSEO Agent",
         source: "agent",
@@ -188,6 +190,7 @@ export async function runAgent({
   const system = agentInstructions({
     intro,
     hasWebsite: websites.sites.length > 0,
+    firstParty: availability.firstParty,
   });
   const messages: ModelMessage[] = [];
   for (const prior of previous) {
