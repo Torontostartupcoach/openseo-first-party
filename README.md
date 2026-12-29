@@ -45,7 +45,7 @@ See the [first-party SEO guide](docs/FIRST_PARTY_SEO.md) for the full workflow a
 
 - [Local development](docs/LOCAL_DEVELOPMENT.md)
 - [Report a bug or request a feature](https://github.com/Torontostartupcoach/openseo-first-party/issues)
-- [Release notes](docs/release-notes/v0.1.41.md)
+- [Release notes](docs/release-notes/v0.1.42.md)
 
 ## License and acknowledgments
 

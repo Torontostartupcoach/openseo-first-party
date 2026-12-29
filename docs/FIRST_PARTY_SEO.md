@@ -67,3 +67,16 @@ The local delivery state, generated configuration and logs are stored under igno
 Open **AI Visibility** with a connected Search Console property. The free first-party view uses Google generative AI web performance and compares the selected period with the previous equivalent period. The detailed Search Console view supports page, country and device breakdowns. Google supplies clicks, impressions and CTR, with history starting May 18, 2026; it omits prompt-level data and AI positions. The scheduled weekly report and AI visibility agent use the same source. See [Google’s API documentation](https://developers.google.com/webmaster-tools/v1/searchanalytics/query).
 
 To add Bing, open [Bing Webmaster Tools](https://www.bing.com/webmasters/), sign in, and verify the site directly or import only the intended verified property from Search Console. The latter requires a persistent read-only Google grant. Open AI Performance for Microsoft Copilot and partner citations. New sites can take time to populate; use the official CSV export when available. Bing’s AI citation report is a separate dataset and has no documented public API endpoint in the current integration. The app links to this report; it does not yet ingest Bing citation exports. Paid prompt trackers remain available when configured.
+
+## Domain Overview and Bing Webmaster Tools
+
+The first-party **Domain Overview** displays the verified Google property's clicks, impressions, CTR and average position, GA4 organic traffic, top observed pages, saved keyword observations, latest completed audit and Bing Webmaster traffic. Choose 7 days, 28 days or 3 months to compare equal-length periods. Competitor traffic estimates require an external source. Agents can read the same snapshot with `get_first_party_domain_overview`. The weekly report already includes Google search, target rankings, GA4 and audit comparisons, and now adds Bing.
+
+### Connect Bing
+
+1. Verify the site in [Bing Webmaster Tools](https://www.bing.com/webmasters/). The Google Search Console import can reuse an approved verified property; select only the intended site.
+2. In Bing Settings → API access → API Key, generate a key. The key is account-level. Store it privately in the existing `deploy/standalone/.env` as `BING_WEBMASTER_API_KEY`; do not commit it.
+3. Recreate `init` and application containers with the existing standalone Docker command. Domain Overview checks the account's verified Bing site against the project's connected Google property before reading traffic.
+4. The connector uses Microsoft's documented `GetUserSites` and `GetRankAndTrafficStats` GET endpoints only. Bing reports clicks and impressions across its search verticals. When there are no observations, the connected status is visible and metrics are unavailable. The report also shows returned-day coverage. New verified sites may need time to populate. Bing AI citation data remains a separate export workflow.
+
+[Microsoft API documentation](https://learn.microsoft.com/en-us/bingwebmaster/getting-access)

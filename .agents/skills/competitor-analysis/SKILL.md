@@ -15,6 +15,8 @@ For a known public URL, use `read_public_site` for native HTML title and text ev
 
 ## Workflow
 
+Use `get_first_party_domain_overview` for the verified project’s actual cross-source search, organic traffic, saved keyword and audit overview. Bing traffic includes all reported verticals; treat an empty report as unavailable evidence. For external domains, use public site evidence and label traffic/ranking metrics unavailable.
+
 1. Ask for target competitor sites if not already in project context. Read own Search Console query/page evidence and saved Keyword Planner entries.
 2. If public web tools are discoverable and configured, inspect a bounded set of public competitor pages. Otherwise use only supplied URLs, screenshots, or documents as evidence and provide a precise manual evidence checklist.
 3. Compare positioning, topics, page architecture, content depth, trust signals and conversion paths. Identify owned-site gaps, and compare any provided competitor metrics only with matched sources/markets/dates.

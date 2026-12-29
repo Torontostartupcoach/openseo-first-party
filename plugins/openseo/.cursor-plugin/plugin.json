@@ -1,7 +1,7 @@
 {
   "name": "openseo-first-party",
   "displayName": "OpenSEO First Party",
-  "version": "1.0.43",
+  "version": "1.0.44",
   "description": "First-party SEO workflows using Search Console, Analytics, imported Keyword Planner data and native site audits.",
   "author": {
     "name": "OpenSEO First Party",

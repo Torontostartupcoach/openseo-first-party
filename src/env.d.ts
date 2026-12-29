@@ -91,6 +91,7 @@ declare namespace Cloudflare {
     HYPERDRIVE?: {
       connectionString: string;
     };
+    BING_WEBMASTER_API_KEY?: string;
     GOOGLE_CLIENT_ID?: string;
     GOOGLE_CLIENT_SECRET?: string;
     GOOGLE_MAPS_API_KEY?: string;

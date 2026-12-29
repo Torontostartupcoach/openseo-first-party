@@ -36,6 +36,7 @@ import { submitIndexNowUrlsTool } from "@/server/mcp/tools/submit-indexnow-urls"
 import { getBacklinksOverviewTool } from "@/server/mcp/tools/get-backlinks-overview";
 import { getBacklinksProfileTool } from "@/server/mcp/tools/get-backlinks-profile";
 import { getDomainKeywordSuggestionsTool } from "@/server/mcp/tools/get-domain-keyword-suggestions";
+import { getFirstPartyDomainOverviewTool } from "@/server/mcp/tools/get-first-party-domain-overview";
 import { getDomainOverviewTool } from "@/server/mcp/tools/get-domain-overview";
 import { addRankTrackingKeywordsTool } from "@/server/mcp/tools/add-rank-tracking-keywords";
 import { archiveRankTrackerTool } from "@/server/mcp/tools/archive-rank-tracker";
@@ -228,6 +229,7 @@ export function registerOpenSeoTools(
   register(researchKeywordsTool);
   register(saveKeywordsTool);
   register(getDomainOverviewTool);
+  register(getFirstPartyDomainOverviewTool);
   register(getDomainKeywordSuggestionsTool);
   register(getBacklinksOverviewTool);
   register(getBacklinksProfileTool);

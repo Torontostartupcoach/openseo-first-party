@@ -1,11 +1,15 @@
 import { describe, expect, it, vi } from "vitest";
 const mocks = vi.hoisted(() => ({
   gsc: vi.fn(),
+  bing: vi.fn(),
   keywords: vi.fn(),
   analytics: vi.fn(),
   acquisition: vi.fn(),
   audits: vi.fn(),
   auditSummary: vi.fn(),
+}));
+vi.mock("@/server/features/bing/bingWebmaster", () => ({
+  getBingDomainPerformance: mocks.bing,
 }));
 vi.mock("@/server/features/gsc/services/GscService", () => ({
   GscService: { getPerformance: mocks.gsc },
@@ -49,6 +53,12 @@ describe("first-party weekly report", () => {
     expect(weeklyReportAnchor(new Date("2026-12-30T12:00:00Z"))).toEqual(
       anchor,
     );
+    mocks.bing.mockResolvedValue({
+      status: "connected",
+      siteUrl: "https://example.com/",
+      current: { clicks: 2, impressions: 20, ctr: 0.1, reportedDays: 7 },
+      previous: null,
+    });
     mocks.gsc.mockResolvedValue({
       siteUrl: "sc-domain:example.com",
       rows: [{ clicks: 3, impressions: 20, position: 10 }],
@@ -147,6 +157,13 @@ describe("first-party weekly report", () => {
       }),
     );
     expect(report.html).toContain("AI Visibility · Google");
+    expect(report.html).toContain("Bing Webmaster Tools");
+    expect(report.html).toContain("<td>Days returned</td><td>7</td><td>—</td>");
+    expect(mocks.bing).toHaveBeenCalledWith(
+      "p",
+      { startDate: "2026-12-18", endDate: "2026-12-24" },
+      { startDate: "2026-12-11", endDate: "2026-12-17" },
+    );
     expect(report.html).toContain("&lt;test&gt;");
     expect(report.html).toContain("1 improved, 0 declined");
     expect(report.html).toContain(

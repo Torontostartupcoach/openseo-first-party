@@ -13,6 +13,8 @@ Prioritize the project's own observed Google data, imported Keyword Planner esti
 
 ## Workflow
 
+Use `get_first_party_domain_overview` for the verified project’s actual cross-source search, organic traffic, saved keyword and audit overview. Bing traffic includes all reported verticals; treat an empty report as unavailable evidence. For external domains, use public site evidence and label traffic/ranking metrics unavailable.
+
 1. Identify the existing project using `list_projects`; create a project only when explicitly requested.
 2. Read `get_project_context`, confirm domain, market, goal and connections. Provide the integrations page for missing Search Console or Analytics access; never claim a connection without confirmation.
 3. Check `list_saved_keywords`; if the user provides a Keyword Planner export, use `import_keyword_planner` preview then authorized import.

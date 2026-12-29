@@ -29,6 +29,7 @@ const firstPartyTools = new Set([
   "create_project",
   "archive_project",
   "get_project_context",
+  "get_first_party_domain_overview",
   "update_project_context",
   "save_project_website_setup",
   "list_saved_keywords",

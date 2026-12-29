@@ -1,3 +1,5 @@
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
+import { FirstPartyDomainOverviewPage } from "@/client/features/domain/FirstPartyDomainOverviewPage";
 import {
   createFileRoute,
   stripSearchParams,
@@ -48,7 +50,12 @@ export const Route = createFileRoute("/_app/p/$projectId/domain")({
     middlewares: [stripSearchParams(DEFAULT_DOMAIN_SEARCH)],
   },
   // CPC shows in the user's currency (see useMoney).
-  loader: () => queryClient.ensureQueryData(currencyQueryOptions()),
+  loader: async () => {
+    const status = await getSeoApiKeyStatus();
+    if (status.configured)
+      await queryClient.ensureQueryData(currencyQueryOptions());
+    return status;
+  },
   component: DomainOverviewRoute,
 });
 
@@ -59,6 +66,10 @@ function DomainOverviewRoute() {
   const projectMarket = useProjectMarket(projectId);
   const routeState = getDomainRouteState(search, projectMarket);
 
+  if (!Route.useLoaderData().configured)
+    return (
+      <FirstPartyDomainOverviewPage key={projectId} projectId={projectId} />
+    );
   return (
     <DomainOverviewPage
       projectId={projectId}

@@ -1,5 +1,11 @@
+import { z } from "zod";
+import { SEARCH_PERFORMANCE_RANGES } from "@/types/schemas/search-performance";
+import { loadFirstPartyDomainOverview } from "@/server/features/domain/services/firstPartyDomainOverview";
 import { createServerFn } from "@tanstack/react-start";
-import { requireProjectContext } from "@/serverFunctions/middleware";
+import {
+  requireProjectContext,
+  requireProjectRead,
+} from "@/serverFunctions/middleware";
 import {
   domainOverviewSchema,
   domainKeywordSuggestionsSchema,
@@ -85,3 +91,15 @@ export const getDomainPagesPage = createServerFn({ method: "POST" })
 
     return DomainService.getPagesPage(input, context);
   });
+
+export const getFirstPartyDomainOverview = createServerFn({ method: "POST" })
+  .middleware(requireProjectRead)
+  .validator(
+    z.object({
+      projectId: z.string().min(1),
+      dateRange: z.enum(SEARCH_PERFORMANCE_RANGES).default("last_28_days"),
+    }),
+  )
+  .handler(({ context, data }) =>
+    loadFirstPartyDomainOverview(context.projectId, data.dateRange),
+  );

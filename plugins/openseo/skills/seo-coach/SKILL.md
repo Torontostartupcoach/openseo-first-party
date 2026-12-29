@@ -15,6 +15,8 @@ For a known public URL, use `read_public_site` for native HTML title and text ev
 
 ## Workflow
 
+Use `get_first_party_domain_overview` for the verified project’s actual cross-source search, organic traffic, saved keyword and audit overview. Bing traffic includes all reported verticals; treat an empty report as unavailable evidence. For external domains, use public site evidence and label traffic/ranking metrics unavailable.
+
 1. Read the project goal, connected sources and prior reports. If present, read `get_search_console_performance`, `get_analytics_organic_overview`, `get_analytics_conversions` and recent completed audits.
 2. Compare equivalent finalized time windows. Identify one near-term opportunity supported by the data and explain its impact on the saved business goal.
 3. Offer a concrete change with the URL, proposed copy or technical fix, expected direction and measurement plan. Distinguish assumptions and unknowns from measured evidence.

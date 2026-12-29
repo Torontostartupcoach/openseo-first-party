@@ -15,6 +15,8 @@ For a known public URL, use `read_public_site` for native HTML title and text ev
 
 ## Workflow
 
+Use `get_first_party_domain_overview` for the verified project’s actual cross-source search, organic traffic, saved keyword and audit overview. Bing traffic includes all reported verticals; treat an empty report as unavailable evidence. For external domains, use public site evidence and label traffic/ranking metrics unavailable.
+
 1. Read context, user-provided competitor names, and owned Search Console queries; use saved terms to identify market segments.
 2. If a configured public search tool is available, gather a small sample of public results; otherwise ask for example SERP exports or named competitors. Use supplied public information to identify direct and indirect competitor groups.
 3. Compare business positioning, target audiences, products, content themes and evidence gaps. Separate observed claims from hypotheses.
