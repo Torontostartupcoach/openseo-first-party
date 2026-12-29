@@ -132,6 +132,21 @@ describe("first-party weekly report", () => {
       { projectId: "p", startDate: "2026-12-18", endDate: "2026-12-24" },
       { now: anchor },
     );
+    expect(mocks.gsc).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scope: "generativeAi",
+        startDate: "2026-12-18",
+        endDate: "2026-12-24",
+      }),
+    );
+    expect(mocks.gsc).toHaveBeenCalledWith(
+      expect.objectContaining({
+        scope: "generativeAi",
+        startDate: "2026-12-11",
+        endDate: "2026-12-17",
+      }),
+    );
+    expect(report.html).toContain("AI Visibility · Google");
     expect(report.html).toContain("&lt;test&gt;");
     expect(report.html).toContain("1 improved, 0 declined");
     expect(report.html).toContain(

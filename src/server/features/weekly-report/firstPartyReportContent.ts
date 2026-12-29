@@ -76,7 +76,11 @@ function renderMetrics(rows: MetricRow[]) {
     .join("")}</tbody></table>`;
 }
 
-async function searchSection(projectId: string, anchor: Date) {
+async function searchSection(
+  projectId: string,
+  anchor: Date,
+  scope: "overall" | "generativeAi" = "overall",
+) {
   const connection = await GscConnectionRepository.getByProjectId(projectId);
   if (!connection || connection.platform)
     return "<p>Website Search Console is not connected.</p>";
@@ -88,6 +92,7 @@ async function searchSection(projectId: string, anchor: Date) {
       ...dates,
       dimensions: ["date"],
       type: "web",
+      scope,
       dataState: "final",
       rowLimit: 7,
     });
@@ -99,7 +104,7 @@ async function searchSection(projectId: string, anchor: Date) {
     throw new Error("Search Console property changed.");
   const a = sumSearchTotals(current.rows);
   const b = sumSearchTotals(earlier.rows);
-  return renderMetrics([
+  const metrics: MetricRow[] = [
     { label: "Clicks", current: a.clicks, previous: b.clicks },
     { label: "Impressions", current: a.impressions, previous: b.impressions },
     {
@@ -110,13 +115,15 @@ async function searchSection(projectId: string, anchor: Date) {
       suffix: "%",
       decimals: 1,
     },
-    {
+  ];
+  if (scope === "overall")
+    metrics.push({
       label: "Average position (lower is better)",
       current: a.position > 0 ? a.position : null,
       previous: b.position > 0 ? b.position : null,
       decimals: 1,
-    },
-  ]);
+    });
+  return renderMetrics(metrics);
 }
 
 function renderRankings(report: RankingReport, market: string) {
@@ -377,14 +384,18 @@ export async function buildFirstPartyWeeklyReport(
 ) {
   const range = resolveDateRange({ dateRange: "last_7_days" }, anchor);
   const previous = previousPeriod(range.startDate, range.endDate);
-  const [search, ranks, analytics, audit] = await Promise.all([
+  const [search, ranks, analytics, audit, aiSearch] = await Promise.all([
     searchSection(project.id, anchor),
     rankingSection(project.id, project.locationCode, anchor),
     analyticsSection(project.id, anchor),
     auditSection(project.id, anchor, now),
+    searchSection(project.id, anchor, "generativeAi").catch(
+      () =>
+        "<p>Google AI search performance unavailable for this report. Other weekly metrics remain available.</p>",
+    ),
   ]);
   const title = `Weekly SEO report — ${anchor.toISOString().slice(0, 10)}`;
-  const summary = `Weekly Search Console, saved keyword rankings, GA4 organic traffic and site audit comparison for ${range.startDate}–${range.endDate}.`;
-  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>body{font:15px/1.6 system-ui,sans-serif;margin:0 auto;padding:36px 24px;color:#182230;max-width:1050px;background:#fff}h1{font-size:32px;line-height:1.15;margin-bottom:10px}h2{font-size:21px;margin:34px 0 10px}p{margin:10px 0;color:#475467}.verdict{background:#ecfdf3;padding:18px;border:1px solid #abefc6;border-radius:8px;color:#14532d}.dates{font-size:14px}table{width:100%;border-collapse:collapse;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e4e7ec}th{background:#f4f6f8;font-size:12px;color:#344054}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#fafbfc}footer{border-top:1px solid #e4e7ec;margin-top:26px;padding-top:12px;font-size:12px;color:#64748b}@media(max-width:650px){body{padding:16px}table{font-size:12px}th,td{padding:5px}}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><h1>${escape(project.name)} · Weekly SEO report</h1><p class="dates">${range.startDate} – ${range.endDate} compared with ${previous.startDate} – ${previous.endDate}</p><div class="verdict">Weekly first-party performance snapshot. The tables compare the same seven finalized search dates, saved query observations, organic analytics and the latest completed site audits in adjacent audit weeks.</div><h2>Google Search Console</h2><p>All countries and devices · Google web search</p>${search}<h2>Google Analytics</h2>${analytics}<h2>Site audit &amp; PageSpeed</h2>${audit}<h2>Target keyword rankings</h2>${ranks}<footer>Generated ${escape(now.toISOString())} · Search dates end three days before the Sunday reporting date to allow for Google's data lag. Audit windows use completion times. Improvements in rankings use previous position minus current position. Dashes denote unavailable observations.</footer></body></html>`;
+  const summary = `Weekly Search Console, saved keyword rankings, GA4 organic traffic, Google AI search and site audit comparison for ${range.startDate}–${range.endDate}.`;
+  const html = `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escape(title)}</title><style>body{font:15px/1.6 system-ui,sans-serif;margin:0 auto;padding:36px 24px;color:#182230;max-width:1050px;background:#fff}h1{font-size:32px;line-height:1.15;margin-bottom:10px}h2{font-size:21px;margin:34px 0 10px}p{margin:10px 0;color:#475467}.verdict{background:#ecfdf3;padding:18px;border:1px solid #abefc6;border-radius:8px;color:#14532d}.dates{font-size:14px}table{width:100%;border-collapse:collapse;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}th,td{padding:8px 10px;text-align:right;border-bottom:1px solid #e4e7ec}th{background:#f4f6f8;font-size:12px;color:#344054}th:first-child,td:first-child{text-align:left}tbody tr:nth-child(even){background:#fafbfc}footer{border-top:1px solid #e4e7ec;margin-top:26px;padding-top:12px;font-size:12px;color:#64748b}@media(max-width:650px){body{padding:16px}table{font-size:12px}th,td{padding:5px}}@media print{h2{break-after:avoid}tr{break-inside:avoid}}</style></head><body><h1>${escape(project.name)} · Weekly SEO report</h1><p class="dates">${range.startDate} – ${range.endDate} compared with ${previous.startDate} – ${previous.endDate}</p><div class="verdict">Weekly first-party performance snapshot. The tables compare the same seven finalized search dates, saved query observations, organic analytics and the latest completed site audits in adjacent audit weeks.</div><h2>Google Search Console</h2><p>All countries and devices · Google web search</p>${search}<h2>AI Visibility · Google</h2><p>Google generative AI web features only; no prompt-level citations or AI position are reported.</p>${aiSearch}<h2>Google Analytics</h2>${analytics}<h2>Site audit &amp; PageSpeed</h2>${audit}<h2>Target keyword rankings</h2>${ranks}<footer>Generated ${escape(now.toISOString())} · Search dates end three days before the Sunday reporting date to allow for Google's data lag. Audit windows use completion times. Improvements in rankings use previous position minus current position. Dashes denote unavailable observations.</footer></body></html>`;
   return { title, summary, html };
 }

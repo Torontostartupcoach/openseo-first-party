@@ -1,3 +1,5 @@
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
+import { FirstPartyAiVisibilityPage } from "@/client/features/ai-visibility/FirstPartyAiVisibilityPage";
 import { useReadOnly } from "@/client/features/team/readOnly";
 import { Tool } from "@/client/navigation/items";
 import { ToolPageHead } from "@/client/navigation/ToolPageHead";
@@ -15,15 +17,18 @@ import { queryClient } from "@/client/tanstack-db/queryClient";
 import { pageHead } from "@/client/lib/pageHead";
 
 export const Route = createFileRoute("/_app/p/$projectId/ai-visibility")({
-  head: () => pageHead("Prompt Tracking"),
+  head: () => pageHead("AI Visibility"),
   // The setup gate below mounts only after the website gate, and each page
   // here only after setup. Start setup and the tracker every page reads
   // together on link intent and on a full load, without holding up navigation.
-  loader: ({ params }) => {
+  loader: async ({ params }) => {
+    const status = await getSeoApiKeyStatus();
+    if (!status.aiTrackingConfigured) return status;
     void queryClient.prefetchQuery(
       aiResearchSetupQueryOptions(params.projectId),
     );
     void queryClient.prefetchQuery(aiTrackerQueryOptions(params.projectId));
+    return status;
   },
   component: AiVisibilityLayout,
 });
@@ -36,6 +41,9 @@ function AiVisibilityLayout() {
     shouldThrow: false,
     select: () => true,
   });
+  const { aiTrackingConfigured } = Route.useLoaderData();
+  if (!aiTrackingConfigured)
+    return <FirstPartyAiVisibilityPage key={projectId} projectId={projectId} />;
   const gateHead = (
     <ToolPageHead
       tool={Tool.AiVisibility}

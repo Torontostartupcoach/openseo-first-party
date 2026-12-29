@@ -15,7 +15,7 @@ For a known public URL, use `read_public_site` for native HTML title and text ev
 
 ## Workflow
 
-1. Read project context and prior reports. Request captured AI responses with model, exact prompt, date, location and citations where available.
+1. Read project context and prior reports. Call `get_search_console_performance` with `scope: "generativeAi"`, `type: "web"` and `dimensions: ["page"]` or `["date"]` for measured AI impressions, clicks and CTR in comparable periods. Google omits query and position. Request captured AI responses with model, exact prompt, date, location and citations where available.
 2. Classify brand mentions, citation sources, factual inaccuracies and competitor mentions using actual supplied observations. Calculate only metrics supported by comparable repeated samples.
 3. Use Search Console, Analytics and audit data to identify indexed pages and content that could improve entity clarity, answer usefulness and citation eligibility. Site readiness is evidence, not measured AI exposure.
-4. Provide concrete citation-worthy improvements and a repeatable sampling protocol. If no answers exist, deliver a readiness audit and mark AI visibility unavailable.
+4. Provide concrete citation-worthy improvements and a repeatable sampling protocol. If no captured answers exist, report the available first-party Google AI exposure and a readiness audit; mark individual answer mentions and citations unavailable.

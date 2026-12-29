@@ -1,3 +1,4 @@
+import { getSeoApiKeyStatus } from "@/serverFunctions/config";
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
 import { PromptTrackingPage } from "@/client/features/ai-visibility/PromptTrackingPage";
@@ -16,7 +17,8 @@ export const Route = createFileRoute("/_app/p/$projectId/ai-visibility/")({
   validateSearch: z.object({
     tab: z.enum(tabs).optional().catch(undefined),
   }),
-  loader: ({ params: { projectId } }) => {
+  loader: async ({ params: { projectId } }) => {
+    if (!(await getSeoApiKeyStatus()).aiTrackingConfigured) return;
     void queryClient.prefetchQuery(
       aiTrendQueryOptions(projectId, DEFAULT_AI_TREND_DAYS),
     );
