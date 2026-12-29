@@ -56,3 +56,6 @@ deploy/stripe-app/.build/
 
 # Local weekly Gmail delivery binary, receipts, and logs
 /deploy/standalone/.weekly-email/
+
+# Local Codex CLI runner binary, secret and logs
+/deploy/standalone/.codex-agent/

@@ -1,5 +1,7 @@
+import { getCodexRunnerConfig } from "./codexRunner";
+import { runCodexAgent } from "./runCodexAgent";
+import { authorizeAgentProject } from "./authorization";
 import { getToolAvailability } from "@/server/mcp/first-party-access";
-import { canWorkInProjects } from "@/lib/org-permissions";
 import {
   wrapLanguageModel,
   Output,
@@ -8,7 +10,6 @@ import {
   type ToolResultPart,
 } from "ai";
 import { z } from "zod";
-import { resolveUserContextFromHeaders } from "@/middleware/ensure-user/resolve";
 import type {
   EnsuredProject,
   EnsuredUserContext,
@@ -19,7 +20,6 @@ import {
 } from "@/server/billing/researchSpend";
 import { toolCreditBudget } from "@/server/billing/toolCreditBudget";
 import { AnalyticsConnectionService } from "@/server/features/analytics/services/AnalyticsConnectionService";
-import { ProjectService } from "@/server/features/projects/services/ProjectService";
 import { createWebsiteTools } from "@/server/features/websites/websiteTools";
 import { AppError } from "@/server/lib/errors";
 import {
@@ -28,7 +28,6 @@ import {
   requireOpenRouterCostUsd,
 } from "@/server/lib/openrouter";
 import { captureServerError } from "@/server/lib/posthog";
-import type { ToolContext } from "@/server/mcp/context";
 import { AGENT_LOW_CREDITS } from "@/shared/billing";
 import {
   GOAL_INTRO,
@@ -40,7 +39,6 @@ import {
 import { createAgentTools, type AgentTool } from "./tools";
 import { agentInstructions, LOOKUP_CREDITS } from "./instructions";
 import { createConnectionTool } from "./connectionTool";
-import { requireAgent } from "./access";
 
 export type AgentContext = EnsuredUserContext & {
   project: EnsuredProject;
@@ -81,18 +79,7 @@ async function turnModel() {
   return { model, exhausted: () => calls >= MAX_TOOL_CALLS };
 }
 
-export async function runAgent({
-  user,
-  request,
-  turn,
-  skill,
-  previous,
-  replyTo,
-  signal,
-  update,
-  checkpoint,
-  metrics,
-}: {
+export type RunAgentParams = {
   user: AgentContext;
   request: Request;
   turn: Turn;
@@ -103,7 +90,23 @@ export async function runAgent({
   update: (flush?: boolean) => void;
   checkpoint: () => Promise<void>;
   metrics: { model: string; steps: number; cost: number };
-}) {
+};
+
+export async function runAgent(params: RunAgentParams) {
+  const codex = await getCodexRunnerConfig();
+  if (codex) return runCodexAgent(params, codex);
+  const {
+    user,
+    request,
+    turn,
+    skill,
+    previous,
+    replyTo,
+    signal,
+    update,
+    checkpoint,
+    metrics,
+  } = params;
   const intro = !skill && !replyTo && turn.question === GOAL_INTRO;
   const { model, exhausted } = await turnModel();
   metrics.model = model.modelId;
@@ -115,35 +118,7 @@ export async function runAgent({
     skill,
     availability,
   );
-  const authorize = async (): Promise<ToolContext> => {
-    signal.throwIfAborted();
-    await requireAgent(user);
-    const { userId, userEmail, role, organizationId } =
-      await resolveUserContextFromHeaders(request.headers);
-    if (
-      !canWorkInProjects(role) ||
-      userId !== user.userId ||
-      organizationId !== user.organizationId ||
-      !(await ProjectService.getAccessibleProject(
-        { userId, organizationId, role },
-        projectId,
-      ))
-    )
-      throw new AppError("FORBIDDEN");
-    return {
-      auth: {
-        userId,
-        userEmail,
-        role,
-        organizationId,
-        scopes: [],
-        baseUrl: new URL(request.url).origin,
-        clientId: null,
-        clientLabel: "OpenSEO Agent",
-        source: "agent",
-      },
-    };
-  };
+  const authorize = () => authorizeAgentProject(user, request, signal);
   async function execute(handler: AgentTool, input: unknown) {
     const context = await authorize();
     const item: Activity = {

@@ -175,6 +175,9 @@ declare namespace Cloudflare {
     // Optional OpenRouter model slug override (defaults in openrouter.ts).
     OPENROUTER_MODEL?: string;
     AGENT_MODEL?: string;
+    AGENT_EXECUTOR?: string;
+    CODEX_AGENT_RUNNER_URL?: string;
+    CODEX_AGENT_RUNNER_SECRET?: string;
   }
 }
 

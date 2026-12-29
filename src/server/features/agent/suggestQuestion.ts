@@ -14,6 +14,7 @@ import {
 import { AppError } from "@/server/lib/errors";
 import { AGENT_LOW_CREDITS } from "@/shared/billing";
 import { AgentRepository } from "./AgentRepository";
+import { getCodexRunnerConfig } from "./codexRunner";
 import type { AgentContext } from "./runAgent";
 
 const question = z
@@ -27,7 +28,7 @@ export async function suggestQuestion(
   user: AgentContext,
   parentId: string | null,
 ) {
-  if (!user.emailVerified) return null;
+  if (!user.emailVerified || (await getCodexRunnerConfig())) return null;
   const claim = await AgentRepository.claimSuggestion(user, parentId);
   if (!claim || typeof claim === "string") return claim;
 

@@ -145,7 +145,7 @@ function failedText(turn: Turn) {
     case "INSUFFICIENT_CREDITS":
       return "There weren't enough credits to finish this turn.";
     case "AUTH_CONFIG_MISSING":
-      return "Chat needs an OpenRouter connection. Ask your workspace owner to set it up.";
+      return "Chat needs a configured model connection (OpenRouter-compatible or Codex CLI). Ask your workspace owner to check the executor.";
     case "INTERNAL_ERROR":
       return "I couldn’t finish this reply. Try again in a moment.";
     default:

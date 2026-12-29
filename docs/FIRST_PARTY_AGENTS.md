@@ -34,3 +34,55 @@ Always discover available tools. Competitor rankings, external backlinks, Google
 - Review the latest completed audit and propose three prioritized fixes.
 - Read the current weekly SEO report and explain the change in organic traffic.
 - Create a neutral AI-answer sampling plan and identify evidence still required.
+
+## Use your existing ChatGPT sign-in through Codex CLI
+
+For a native self-hosted Agent page connection, OpenSEO supports the optional
+`codex-cli` executor. This uses the official non-interactive Codex CLI on
+your host and your existing ChatGPT login. It consumes your Codex allowance
+under that account's plan and applicable limits. No OpenAI API key is required
+for this route. The built-in Agent page remains the interface for all twelve
+skills, and OpenSEO itself authorizes and executes project tools.
+
+On macOS with Docker Desktop, Go and the Codex CLI installed:
+
+```sh
+codex login status
+scripts/codex-agent-runner/install-macos.sh
+docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d --force-recreate runtime init crawl-gateway web
+```
+
+Use a release or local image containing the Codex executor changes. If the CLI
+is not signed in, run `codex login` and sign in through ChatGPT before
+installation.
+
+The installer builds a user LaunchAgent on loopback port 18974, creates an
+owner-only random runner credential, and updates only these fields in the
+existing ignored standalone environment file:
+
+- `AGENT_EXECUTOR=codex-cli`
+- `CODEX_AGENT_RUNNER_URL=http://host.docker.internal:18974`
+- `CODEX_AGENT_RUNNER_SECRET` (generated locally; do not commit or share)
+
+The host runner receives bounded model-step prompts and returns structured
+decisions. It starts the CLI with its existing ChatGPT sign-in, a read-only
+sandbox, and native shell, web, plugin and app tools disabled. OpenSEO
+validates the model's tool choices against its current catalog, binds calls
+to the authenticated project, records tool activity and uses its existing
+turn history. The runner does not expose OpenSEO credentials or forward
+arbitrary tool calls. A failed or rate-limited CLI invocation stops the turn
+without retrying through another provider. Suggested follow-up questions
+from the separate OpenRouter feature are disabled while this executor is
+selected.
+
+To check the service, run `launchctl print gui/$(id -u)/ai.openseo.codex-agent`.
+The service log is under the ignored `deploy/standalone/.codex-agent/` directory.
+The runner listens only on loopback and requires the generated bearer
+credential. Keep the Docker app private or protected by authentication.
+Other self-hosting environments can compile the same Go runner and configure
+the authenticated, reachable host URL instead of the macOS service.
+
+To return to the OpenRouter-compatible executor, clear `AGENT_EXECUTOR` in
+the local environment and recreate the initialization/application containers.
+The host runner can be stopped with
+`launchctl bootout gui/$(id -u)/ai.openseo.codex-agent`.

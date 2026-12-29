@@ -278,20 +278,35 @@ function checkOptionalFeatures(env: EnvRecord, items: PreflightItem[]): void {
           message:
             "OpenRouter comes from the Every App gateway. An admin sets it with `pnpm everyapp secret set OPENROUTER_API_KEY`.",
         }
-      : get(env, "OPENROUTER_API_KEY")
+      : get(env, "AGENT_EXECUTOR") === "codex-cli"
         ? {
             key: "ai",
             name: "AI features",
-            level: "ok",
-            message: "OPENROUTER_API_KEY set",
-          }
-        : {
-            key: "ai",
-            name: "AI features",
-            level: "info",
+            level:
+              get(env, "CODEX_AGENT_RUNNER_URL") &&
+              get(env, "CODEX_AGENT_RUNNER_SECRET")
+                ? "ok"
+                : "warn",
             message:
-              "OPENROUTER_API_KEY not set (optional). The built-in SEO agent and AI-assisted suggestions need an OpenRouter-compatible model. External MCP agents can use their own models.",
-          },
+              get(env, "CODEX_AGENT_RUNNER_URL") &&
+              get(env, "CODEX_AGENT_RUNNER_SECRET")
+                ? "Local Codex CLI executor configured; ChatGPT sign-in is managed on the host."
+                : "Codex CLI executor requires the host runner URL and secret.",
+          }
+        : get(env, "OPENROUTER_API_KEY")
+          ? {
+              key: "ai",
+              name: "AI features",
+              level: "ok",
+              message: "OPENROUTER_API_KEY set",
+            }
+          : {
+              key: "ai",
+              name: "AI features",
+              level: "info",
+              message:
+                "OPENROUTER_API_KEY not set (optional). The built-in SEO agent needs an OpenRouter-compatible model or local Codex CLI executor. External MCP agents can use their own models.",
+            },
   );
 
   items.push(
