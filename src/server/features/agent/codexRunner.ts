@@ -22,6 +22,7 @@ export async function getCodexRunnerConfig(): Promise<CodexRunnerConfig | null> 
 const step = z.object({
   answer: z.string(),
   recommended_skill: z.string(),
+  executor_model: z.string().optional(),
   calls: z
     .array(z.object({ name: z.string().min(1), input_json: z.string() }))
     .max(24),
@@ -44,6 +45,7 @@ export async function codexStep(
   if (!response.ok) {
     await response.body?.cancel();
     if (response.status === 401) throw new AppError("AUTH_CONFIG_MISSING");
+    if (response.status === 429) throw new AppError("RATE_LIMITED");
     throw new AppError("UPSTREAM_UNAVAILABLE");
   }
   return step.parse(await response.json());

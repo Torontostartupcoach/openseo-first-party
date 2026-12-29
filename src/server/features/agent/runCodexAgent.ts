@@ -139,6 +139,8 @@ export async function runCodexAgent(
       signal,
     );
     metrics.steps++;
+    if (decision.executor_model)
+      metrics.model = "codex-cli/" + decision.executor_model;
     if (intro) {
       completeIntro(turn, decision);
       update(true);

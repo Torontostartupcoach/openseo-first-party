@@ -14,16 +14,16 @@ The agent and MCP catalog automatically restrict provider-dependent tools when D
 
 ## New tools
 
-| Tool | Use |
-| --- | --- |
-| `read_public_site` | Read bounded public HTML titles/text from known URLs, optionally sampling up to three same-origin sitemap pages. |
-| `import_keyword_planner` | Preview then import original exported CSV or TSV text, up to 500 rows. |
-| `get_daily_keyword_history` | Read finalized stored daily keyword observations, a selected date and sync status. |
-| `configure_daily_keyword_sync` | Enable, pause or request a daily sync. |
-| `get_site_audit_schedule` | Read audit schedule and current revision. |
-| `configure_site_audit_schedule` | Update audit schedule with its current revision. |
-| `get_weekly_seo_schedule` | Read the private weekly report schedule and last status. |
-| `configure_weekly_seo_report` | Enable, pause or generate the weekly report. |
+| Tool                            | Use                                                                                                              |
+| ------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| `read_public_site`              | Read bounded public HTML titles/text from known URLs, optionally sampling up to three same-origin sitemap pages. |
+| `import_keyword_planner`        | Preview then import original exported CSV or TSV text, up to 500 rows.                                           |
+| `get_daily_keyword_history`     | Read finalized stored daily keyword observations, a selected date and sync status.                               |
+| `configure_daily_keyword_sync`  | Enable, pause or request a daily sync.                                                                           |
+| `get_site_audit_schedule`       | Read audit schedule and current revision.                                                                        |
+| `configure_site_audit_schedule` | Update audit schedule with its current revision.                                                                 |
+| `get_weekly_seo_schedule`       | Read the private weekly report schedule and last status.                                                         |
+| `configure_weekly_seo_report`   | Enable, pause or generate the weekly report.                                                                     |
 
 Always discover available tools. Competitor rankings, external backlinks, Google Maps grids, and observed AI answers need actual independent evidence. The adapted skills can use public HTML, user-provided evidence, and first-party site performance to guide improvements while identifying missing measurements. They do not fabricate those metrics. Schedule changes, imports and project modifications require an explicit request.
 
@@ -48,11 +48,11 @@ On macOS with Docker Desktop, Go and the Codex CLI installed:
 
 ```sh
 codex login status
-scripts/codex-agent-runner/install-macos.sh
+scripts/codex-agent-runner/install-macos.sh gpt-6-luna
 docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d --force-recreate runtime init crawl-gateway web
 ```
 
-Use a release or local image containing the Codex executor changes. If the CLI
+The optional installer model argument selects an available model from your Codex account. GPT-6 Luna is a starting point for focused, repeatable SEO workflows; GPT-6 Sol is an alternative for more demanding analysis. Omit the argument to use the account default. Check your actual model availability in Codex. Use a release or local image containing the Codex executor changes. If the CLI
 is not signed in, run `codex login` and sign in through ChatGPT before
 installation.
 
@@ -70,7 +70,7 @@ sandbox, and native shell, web, plugin and app tools disabled. OpenSEO
 validates the model's tool choices against its current catalog, binds calls
 to the authenticated project, records tool activity and uses its existing
 turn history. The runner does not expose OpenSEO credentials or forward
-arbitrary tool calls. A failed or rate-limited CLI invocation stops the turn
+arbitrary tool calls. A failed or rate-limited CLI invocation reports the failure or throttle and stops the turn
 without retrying through another provider. Suggested follow-up questions
 from the separate OpenRouter feature are disabled while this executor is
 selected.

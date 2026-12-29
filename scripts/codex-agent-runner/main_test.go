@@ -42,3 +42,20 @@ func TestRunnerAuthorizationAndStructuredStep(t *testing.T) {
 		t.Fatalf("executed %d times", calls)
 	}
 }
+
+func TestRateLimitIsReportedWithoutExposingChildOutput(t *testing.T) {
+	if !(cliEvent{Type: "error", Message: "exceeded retry limit, last status: 429 Too Many Requests"}).rateLimited() {
+		t.Fatal("expected rate limited")
+	}
+	if (cliEvent{Type: "item.completed", Message: "429 is an HTTP status"}).rateLimited() {
+		t.Fatal("model answer is not an error event")
+	}
+	r := runner{secret: "test-secret", slots: make(chan struct{}, 1), execute: func(context.Context, string) (stepResponse, error) { return stepResponse{}, errRateLimited }}
+	req := httptest.NewRequest(http.MethodPost, "/step", strings.NewReader(`{"prompt":"test"}`))
+	req.Header.Set("Authorization", "Bearer test-secret")
+	w := httptest.NewRecorder()
+	r.serve(w, req)
+	if w.Code != http.StatusTooManyRequests {
+		t.Fatalf("status %d", w.Code)
+	}
+}

@@ -146,6 +146,8 @@ function failedText(turn: Turn) {
       return "There weren't enough credits to finish this turn.";
     case "AUTH_CONFIG_MISSING":
       return "Chat needs a configured model connection (OpenRouter-compatible or Codex CLI). Ask your workspace owner to check the executor.";
+    case "RATE_LIMITED":
+      return "The model or data provider is rate limited. Check your provider allowance and retry after it is available.";
     case "INTERNAL_ERROR":
       return "I couldn’t finish this reply. Try again in a moment.";
     default:

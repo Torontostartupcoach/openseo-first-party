@@ -8,6 +8,8 @@ service="ai.openseo.codex-agent"
 domain="gui/$(id -u)"
 plist="$HOME/Library/LaunchAgents/$service.plist"
 codex_path=$(command -v codex)
+model=${1:-}
+[ "$#" -le 1 ] || { echo "Usage: $0 [CODEX_MODEL]" >&2; exit 2; }
 if ! env -u OPENAI_API_KEY -u CODEX_API_KEY "$codex_path" login status 2>&1 | grep -q 'Logged in using ChatGPT'; then
   echo "Sign in with ChatGPT using codex login on this host." >&2
   exit 1
@@ -19,9 +21,9 @@ chmod 700 "$local_dir"
   cd "$root/scripts/codex-agent-runner"
   go build -o "$local_dir/codex-agent-runner" .
 )
-python3 - "$local_dir" "$plist" "$envfile" "$service" "$codex_path" <<'PY'
+python3 - "$local_dir" "$plist" "$envfile" "$service" "$codex_path" "$model" <<'PY'
 import os, pathlib, plistlib, secrets, sys
-local, plist, envfile, label, codex = sys.argv[1:]
+local, plist, envfile, label, codex, model = sys.argv[1:]
 local = pathlib.Path(local)
 secret_file = local / "runner.secret"
 if not secret_file.exists():
@@ -49,6 +51,8 @@ config = {
     "StandardOutPath": str(local / "runner.log"),
     "StandardErrorPath": str(local / "runner.errors.log"),
 }
+if model:
+    config["ProgramArguments"].extend(["--model", model])
 pathlib.Path(plist).write_bytes(plistlib.dumps(config))
 pathlib.Path(plist).chmod(0o600)
 PY

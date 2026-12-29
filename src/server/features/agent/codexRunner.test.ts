@@ -49,3 +49,18 @@ it("rejects a failing executor without retrying or falling back to another model
   ).rejects.toThrow();
   expect(fetchMock).toHaveBeenCalledTimes(1);
 });
+
+it("classifies a rate-limited Codex runner without retrying", async () => {
+  const fetchMock = vi
+    .fn<typeof fetch>()
+    .mockResolvedValue(new Response(null, { status: 429 }));
+  vi.stubGlobal("fetch", fetchMock);
+  await expect(
+    codexStep(
+      { url: "http://127.0.0.1:18974", secret: "test-runner-secret" },
+      "request",
+      new AbortController().signal,
+    ),
+  ).rejects.toMatchObject({ code: "RATE_LIMITED" });
+  expect(fetchMock).toHaveBeenCalledTimes(1);
+});

@@ -4,6 +4,7 @@
 package main
 
 import (
+	"bufio"
 	"bytes"
 	"context"
 	"crypto/subtle"
@@ -43,7 +44,32 @@ type stepResponse struct {
 	Answer           string     `json:"answer"`
 	Calls            []toolCall `json:"calls"`
 	RecommendedSkill string     `json:"recommended_skill"`
+	ExecutorModel    string     `json:"executor_model,omitempty"`
 }
+
+var errRateLimited = errors.New("Codex CLI rate limited")
+
+type cliEvent struct {
+	Type    string `json:"type"`
+	Message string `json:"message"`
+	Error   struct {
+		Message string `json:"message"`
+	} `json:"error"`
+	Usage struct {
+		Input  int64 `json:"input_tokens"`
+		Cached int64 `json:"cached_input_tokens"`
+		Output int64 `json:"output_tokens"`
+	} `json:"usage"`
+}
+
+func (event cliEvent) rateLimited() bool {
+	if event.Type != "error" && event.Type != "turn.failed" {
+		return false
+	}
+	message := strings.ToLower(event.Message + " " + event.Error.Message)
+	return strings.Contains(message, "429") || strings.Contains(message, "rate limit") || strings.Contains(message, "usage limit") || strings.Contains(message, "too many requests")
+}
+
 type runner struct {
 	secret  string
 	codex   string
@@ -87,7 +113,7 @@ func (r runner) executeCodex(ctx context.Context, prompt string) (stepResponse, 
 		"--disable", "shell_tool", "--disable", "unified_exec", "--disable", "multi_agent",
 		"--disable", "skill_search", "--disable", "plugins", "--disable", "apps", "-c", `approval_policy="never"`, "-c", `web_search="disabled"`,
 		"-c", `model_provider="openai"`, "-c", `model_reasoning_effort="low"`,
-		"--skip-git-repo-check", "--cd", dir, "--output-schema", schema, "--output-last-message", final}
+		"--skip-git-repo-check", "--cd", dir, "--output-schema", schema, "--output-last-message", final, "--json"}
 	if r.model != "" {
 		args = append(args, "--model", r.model)
 	}
@@ -95,8 +121,36 @@ func (r runner) executeCodex(ctx context.Context, prompt string) (stepResponse, 
 	cmd := exec.CommandContext(ctx, r.codex, args...)
 	cmd.Env, cmd.Dir = env, dir
 	cmd.Stdin = strings.NewReader(prompt)
-	cmd.Stdout, cmd.Stderr = io.Discard, io.Discard
-	if err := cmd.Run(); err != nil {
+	cmd.Stderr = io.Discard
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		return stepResponse{}, err
+	}
+	if err := cmd.Start(); err != nil {
+		return stepResponse{}, err
+	}
+	scanner := bufio.NewScanner(stdout)
+	scanner.Buffer(make([]byte, 4096), 1024*1024)
+	limited := false
+	var completed cliEvent
+	for scanner.Scan() {
+		var event cliEvent
+		if json.Unmarshal(scanner.Bytes(), &event) != nil {
+			continue
+		}
+		limited = limited || event.rateLimited()
+		if event.Type == "turn.completed" {
+			completed = event
+		}
+	}
+	// Drain after an oversized event rather than leaving the child blocked.
+	if scanner.Err() != nil {
+		_, _ = io.Copy(io.Discard, stdout)
+	}
+	if err := cmd.Wait(); err != nil {
+		if limited {
+			return stepResponse{}, errRateLimited
+		}
 		return stepResponse{}, fmt.Errorf("Codex CLI failed: %w", err)
 	}
 	file, err := os.Open(final)
@@ -116,6 +170,13 @@ func (r runner) executeCodex(ctx context.Context, prompt string) (stepResponse, 
 	}
 	if decoder.Decode(new(any)) != io.EOF || result.Calls == nil {
 		return stepResponse{}, errors.New("malformed Codex response")
+	}
+	result.ExecutorModel = r.model
+	if result.ExecutorModel == "" {
+		result.ExecutorModel = "account-default"
+	}
+	if completed.Type == "turn.completed" {
+		log.Printf("Codex step completed model=%s input_tokens=%d cached_input_tokens=%d output_tokens=%d", result.ExecutorModel, completed.Usage.Input, completed.Usage.Cached, completed.Usage.Output)
 	}
 	return result, nil
 }
@@ -152,6 +213,10 @@ func (r runner) serve(w http.ResponseWriter, req *http.Request) {
 	if err != nil {
 		// Do not log prompts, raw model output, or child stderr.
 		log.Printf("Codex step failed: %v", err)
+		if errors.Is(err, errRateLimited) {
+			http.Error(w, "Codex CLI rate limited", http.StatusTooManyRequests)
+			return
+		}
 		http.Error(w, "Codex step failed; check host runner and ChatGPT allowance", http.StatusBadGateway)
 		return
 	}

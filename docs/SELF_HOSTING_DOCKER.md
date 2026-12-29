@@ -23,7 +23,7 @@ docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.ya
 docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml logs init
 ```
 
-To pin a specific version, set `OPENSEO_IMAGE=ghcr.io/torontostartupcoach/openseo-first-party:0.1.39` in your `.env` before starting. To build from source, add the build overlay and use `up -d --build`. For a different local port, edit both `PORT` and `BETTER_AUTH_URL` before starting.
+To pin a specific version, set `OPENSEO_IMAGE=ghcr.io/torontostartupcoach/openseo-first-party:0.1.40` in your `.env` before starting. To build from source, add the build overlay and use `up -d --build`. For a different local port, edit both `PORT` and `BETTER_AUTH_URL` before starting.
 
 For the remaining commands in this guide, use the following shell configuration (PowerShell users can set the same variables with `$env:COMPOSE_FILE` and `$env:COMPOSE_ENV_FILES`):
 
