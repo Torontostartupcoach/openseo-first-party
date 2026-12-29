@@ -4,7 +4,14 @@ OpenSEO includes twelve guided SEO workflows inside its Agent page and in the [s
 
 ## Agent setup
 
-For the built-in chat, configure `OPENROUTER_API_KEY` in your Docker environment and explicitly select `AGENT_MODEL`. Set `OPENROUTER_BASE_URL` if you use another compatible API. Choose a model that supports tool calls and the provider's data-handling and pricing policy for your projects. Without a configured model, the Agent page cannot generate replies. An external MCP client uses its own model and requires no AI key in OpenSEO.
+Choose the provider and model for your own installation. The built-in Agent page has two configuration routes:
+
+| Provider connection       | Model selection                                                                                            | Authentication                                |
+| ------------------------- | ---------------------------------------------------------------------------------------------------------- | --------------------------------------------- |
+| OpenAI Codex CLI          | Pass a supported model ID to the host runner installer below. GPT-6.1 Terra is recommended when available. | Your ChatGPT sign-in                          |
+| OpenRouter-compatible API | Set `AGENT_MODEL` to a model offered by your configured endpoint.                                          | Your provider API key in `OPENROUTER_API_KEY` |
+
+For the API route, leave `AGENT_EXECUTOR` empty and set `OPENROUTER_BASE_URL` if using a compatible endpoint other than OpenRouter. Choose a model supporting tool calls, with data handling and pricing appropriate for your projects. Without a configured model, the Agent page cannot generate replies. An external MCP client uses its own model and requires no AI key in OpenSEO. Dedicated native Claude and Gemini executors are future integrations.
 
 For a compatible external agent, install the skills in `plugins/openseo/skills` and point its existing OpenSEO MCP connection at your installation's `/mcp` endpoint. The bundled plugin defaults to port 3002; the standard Docker installation serves port 3001. Connect using OAuth or an MCP API key stored securely by your client. Keep the existing project IDs and connections if you already use OpenSEO First Party.
 
@@ -47,12 +54,13 @@ skills, and OpenSEO itself authorizes and executes project tools.
 On macOS with Docker Desktop, Go and the Codex CLI installed:
 
 ```sh
+codex --version
 codex login status
-scripts/codex-agent-runner/install-macos.sh gpt-6-luna
+scripts/codex-agent-runner/install-macos.sh gpt-6.1-terra
 docker compose --env-file deploy/standalone/.env -f deploy/standalone/compose.yaml up -d --force-recreate runtime init crawl-gateway web
 ```
 
-The optional installer model argument selects an available model from your Codex account. GPT-6 Luna is a starting point for focused, repeatable SEO workflows; GPT-6 Sol is an alternative for more demanding analysis. Omit the argument to use the account default. Check your actual model availability in Codex. Use a release or local image containing the Codex executor changes. If the CLI
+The optional installer model argument selects an available model from your Codex account. GPT-6.1 Terra is recommended based on our live keyword research, clustering and SEO coaching tests using Codex CLI 0.180.0. Model catalogues vary by account and CLI version. Run the installer with another exact available model ID to change models (for example `gpt-6-sol`), or omit the argument to use the account default. The change restarts the host runner; wait for current Agent replies to finish first. No provider or model is automatically substituted. Use a release or local image containing the Codex executor changes. If the CLI
 is not signed in, run `codex login` and sign in through ChatGPT before
 installation.
 

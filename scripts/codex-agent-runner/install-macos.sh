@@ -9,6 +9,12 @@ domain="gui/$(id -u)"
 plist="$HOME/Library/LaunchAgents/$service.plist"
 codex_path=$(command -v codex)
 model=${1:-}
+if [ "$model" = "--help" ] || [ "$model" = "-h" ]; then
+  echo "Usage: $0 [CODEX_MODEL]"
+  echo "Recommended: gpt-6.1-terra (when available in your Codex account)."
+  echo "Pass any supported Codex model ID, or omit it to use the account default."
+  exit 0
+fi
 [ "$#" -le 1 ] || { echo "Usage: $0 [CODEX_MODEL]" >&2; exit 2; }
 if ! env -u OPENAI_API_KEY -u CODEX_API_KEY "$codex_path" login status 2>&1 | grep -q 'Logged in using ChatGPT'; then
   echo "Sign in with ChatGPT using codex login on this host." >&2
